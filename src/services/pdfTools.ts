@@ -96,6 +96,150 @@ export async function getPdfInfo(bytes: ArrayBuffer): Promise<{ pageCount: numbe
   return { pageCount: pdf.getPageCount(), title: pdf.getTitle() };
 }
 
+export interface PdfMetadataInfo {
+  pageCount: number;
+  title: string;
+  author: string;
+  subject: string;
+  keywords: string[];
+  creator: string;
+  producer: string;
+}
+
+export async function readPdfMetadata(bytes: ArrayBuffer): Promise<PdfMetadataInfo> {
+  const pdf = await loadPdf(bytes);
+  ensureNonEmpty(pdf);
+  return {
+    pageCount: pdf.getPageCount(),
+    title: pdf.getTitle() ?? "",
+    author: pdf.getAuthor() ?? "",
+    subject: pdf.getSubject() ?? "",
+    keywords: (() => {
+      const value = pdf.getKeywords();
+      if (!value) return [];
+      return (Array.isArray(value) ? value : [value])
+        .flatMap((entry) => entry.split(/[,\s]+/))
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+    })(),
+    creator: pdf.getCreator() ?? "",
+    producer: pdf.getProducer() ?? "",
+  };
+}
+
+export interface PdfMetadataPatch {
+  title: string;
+  author: string;
+  subject: string;
+  keywords: string[];
+  creator?: string;
+}
+
+export async function updatePdfMetadata(
+  bytes: ArrayBuffer,
+  patch: PdfMetadataPatch,
+): Promise<ToolResult> {
+  const pdf = await loadPdf(bytes);
+  ensureNonEmpty(pdf);
+  pdf.setTitle(patch.title.slice(0, 300));
+  pdf.setAuthor(patch.author.slice(0, 200));
+  pdf.setSubject(patch.subject.slice(0, 500));
+  pdf.setKeywords(patch.keywords.map((keyword) => keyword.trim()).filter(Boolean).slice(0, 60));
+  if (patch.creator !== undefined) pdf.setCreator(patch.creator.slice(0, 200));
+  pdf.setModificationDate(new Date());
+  return { bytes: await savePdf(pdf), pageCount: pdf.getPageCount() };
+}
+
+export type NupPerSheet = 2 | 4 | 6 | 9;
+
+export interface NupOptions {
+  perSheet: NupPerSheet;
+  preset: "a4" | "a5" | "letter";
+  orientation: "portrait" | "landscape";
+  margin: number;
+  border: boolean;
+  borderColor: string;
+}
+
+function gridFor(perSheet: NupPerSheet, orientation: "portrait" | "landscape") {
+  if (perSheet === 2) {
+    return orientation === "portrait" ? { cols: 1, rows: 2 } : { cols: 2, rows: 1 };
+  }
+  if (perSheet === 4) return { cols: 2, rows: 2 };
+  if (perSheet === 6) {
+    return orientation === "portrait" ? { cols: 2, rows: 3 } : { cols: 3, rows: 2 };
+  }
+  return { cols: 3, rows: 3 };
+}
+
+/** Impose several source pages onto each output sheet. */
+export async function nupPdf(bytes: ArrayBuffer, options: NupOptions): Promise<ToolResult> {
+  const source = await loadPdf(bytes);
+  ensureNonEmpty(source);
+  const preset = PAGE_PRESETS.find((item) => item.id === options.preset) ?? PAGE_PRESETS[0];
+  const pageWidth = options.orientation === "landscape" ? preset.height : preset.width;
+  const pageHeight = options.orientation === "landscape" ? preset.width : preset.height;
+  const margin = Math.min(120, Math.max(0, options.margin));
+  const { cols, rows } = gridFor(options.perSheet, options.orientation);
+  const cellWidth = (pageWidth - margin * 2) / cols;
+  const cellHeight = (pageHeight - margin * 2) / rows;
+  const output = await PDFDocument.create();
+  output.setCreator("Paperforge");
+  output.setProducer("Paperforge");
+  const sourcePages = source.getPages();
+  const borderColor = hexToRgb(options.borderColor);
+
+  for (let start = 0; start < sourcePages.length; start += options.perSheet) {
+    const sheet = output.addPage([pageWidth, pageHeight]);
+    for (let slot = 0; slot < options.perSheet; slot += 1) {
+      const sourcePage = sourcePages[start + slot];
+      if (!sourcePage) break;
+      const row = Math.floor(slot / cols);
+      const column = slot % cols;
+      const cellX = margin + column * cellWidth;
+      const cellY = pageHeight - margin - (row + 1) * cellHeight;
+      if (options.border) {
+        sheet.drawRectangle({
+          x: cellX,
+          y: cellY,
+          width: cellWidth,
+          height: cellHeight,
+          borderColor: rgb(borderColor.r, borderColor.g, borderColor.b),
+          borderWidth: 0.75,
+        });
+      }
+      const crop = sourcePage.getCropBox();
+      const rotation = ((sourcePage.getRotation().angle % 360) + 360) % 360;
+      const visualWidth = rotation === 90 || rotation === 270 ? crop.height : crop.width;
+      const visualHeight = rotation === 90 || rotation === 270 ? crop.width : crop.height;
+      const innerPadding = options.border ? 6 : 2;
+      const scale = Math.min(
+        Math.max(1, cellWidth - innerPadding * 2) / visualWidth,
+        Math.max(1, cellHeight - innerPadding * 2) / visualHeight,
+      );
+      const drawWidth = visualWidth * scale;
+      const drawHeight = visualHeight * scale;
+      const embedded = await output.embedPage(sourcePage, {
+        left: crop.x,
+        bottom: crop.y,
+        right: crop.x + crop.width,
+        top: crop.y + crop.height,
+      });
+      const tx = rotation === 90 ? 0 : rotation === 180 ? crop.width : rotation === 270 ? crop.height : 0;
+      const ty = rotation === 90 ? crop.width : rotation === 180 ? crop.height : 0;
+      sheet.drawPage(embedded, {
+        x: cellX + (cellWidth - drawWidth) / 2 + tx * scale,
+        y: cellY + (cellHeight - drawHeight) / 2 + ty * scale,
+        xScale: scale,
+        yScale: scale,
+        rotate: degrees(-rotation),
+      });
+    }
+  }
+
+  return { bytes: await savePdf(output), pageCount: output.getPageCount() };
+}
+
 function parseInteger(value: string, context: string): number {
   if (!/^\d+$/.test(value.trim())) {
     throw new PdfToolError(`${context} must contain whole page numbers.`, "invalid-pages");

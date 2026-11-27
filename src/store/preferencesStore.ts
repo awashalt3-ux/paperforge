@@ -9,6 +9,7 @@ interface PreferencesState {
   defaultPageSize: DefaultPageSize;
   defaultOrientation: "portrait" | "landscape";
   showGrid: boolean;
+  showRulers: boolean;
   snapToGrid: boolean;
   gridSize: number;
   autosave: boolean;
@@ -17,6 +18,7 @@ interface PreferencesState {
   setDefaultPageSize: (size: DefaultPageSize) => void;
   setDefaultOrientation: (orientation: "portrait" | "landscape") => void;
   setShowGrid: (value: boolean) => void;
+  setShowRulers: (value: boolean) => void;
   setSnapToGrid: (value: boolean) => void;
   setGridSize: (value: number) => void;
   setAutosave: (value: boolean) => void;
@@ -30,6 +32,7 @@ export const usePreferencesStore = create<PreferencesState>()(
       defaultPageSize: "a4",
       defaultOrientation: "portrait",
       showGrid: false,
+      showRulers: false,
       snapToGrid: true,
       gridSize: 10,
       autosave: true,
@@ -38,6 +41,7 @@ export const usePreferencesStore = create<PreferencesState>()(
       setDefaultPageSize: (defaultPageSize) => set({ defaultPageSize }),
       setDefaultOrientation: (defaultOrientation) => set({ defaultOrientation }),
       setShowGrid: (showGrid) => set({ showGrid }),
+      setShowRulers: (showRulers) => set({ showRulers }),
       setSnapToGrid: (snapToGrid) => set({ snapToGrid }),
       setGridSize: (gridSize) => set({ gridSize }),
       setAutosave: (autosave) => set({ autosave }),

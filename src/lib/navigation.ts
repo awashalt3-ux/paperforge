@@ -74,4 +74,6 @@ export const PDF_TOOL_LINKS: PdfToolLink[] = [
   { id: "watermark", label: "Watermark", description: "Stamp text across pages." },
   { id: "numbers", label: "Page numbers", description: "Number pages consistently." },
   { id: "extract", label: "Extract pages", description: "Keep only the pages you need." },
+  { id: "metadata", label: "PDF metadata", description: "Edit title, author and keywords." },
+  { id: "nup", label: "N-up imposition", description: "Place several pages on one sheet." },
 ];

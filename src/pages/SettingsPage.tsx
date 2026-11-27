@@ -37,25 +37,38 @@ import { clearAllData, db } from "@/db/database";
 import { cn, formatBytes } from "@/lib/utils";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
+const SETTINGS_SECTIONS = [
+  { id: "appearance", label: "Appearance" },
+  { id: "documents", label: "New documents" },
+  { id: "editor", label: "Editor" },
+  { id: "storage", label: "Local data" },
+  { id: "about", label: "About" },
+];
+
 const themeOptions: { value: ThemeMode; label: string; description: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light", description: "Warm paper", icon: Sun },
-  { value: "dark", label: "Dark", description: "Ink at night", icon: Moon },
+  { value: "light", label: "Light", description: "Porcelain canvas", icon: Sun },
+  { value: "dark", label: "Dark", description: "Neutral graphite", icon: Moon },
   { value: "system", label: "System", description: "Match device", icon: Monitor },
 ];
 
 function SettingsSection({
+  id,
   title,
   description,
   children,
 }: {
+  id: string;
   title: string;
   description?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-border/70 bg-card/65 p-5 sm:p-6">
-      <div className="mb-5">
-        <h2 className="text-[14px] font-semibold tracking-[-0.015em]">{title}</h2>
+    <section
+      id={id}
+      className="scroll-mt-20 rounded-lg border border-border/70 bg-card/65 p-4 sm:p-5"
+    >
+      <div className="mb-4">
+        <h2 className="text-[13px] font-semibold tracking-[-0.015em]">{title}</h2>
         {description && (
           <p className="mt-1 max-w-xl text-[11.5px] leading-relaxed text-muted-foreground">
             {description}
@@ -141,6 +154,7 @@ export function SettingsPage() {
         historyFuture: [],
         documents: [],
         trashedDocuments: [],
+        collections: [],
         saveStatus: "idle",
         lastSavedAt: null,
       });
@@ -177,21 +191,34 @@ export function SettingsPage() {
     quota && quota.quota > 0 ? Math.min(100, (quota.usage / quota.quota) * 100) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-[1080px] px-5 pb-20 pt-8 sm:px-8 lg:px-10">
+    <div className="mx-auto w-full max-w-[1180px] px-5 pb-20 pt-7 sm:px-7 lg:px-9">
       <header>
-        <p className="micro-label">Studio settings</p>
-        <h1 className="display-serif mt-2 text-[42px] leading-none sm:text-[50px]">
-          Make it yours.
+        <p className="eyebrow">Settings</p>
+        <h1 className="display mt-1.5 text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">
+          Workspace settings
         </h1>
-        <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-          Preferences for your workspace, editor, and the local data Paperforge keeps on this
-          device.
+        <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
+          Appearance, editor behaviour and the local data kept in this browser.
         </p>
       </header>
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_330px] lg:items-start">
-        <div className="space-y-5">
+      <div className="mt-6 grid gap-5 lg:grid-cols-[150px_minmax(0,1fr)] lg:items-start">
+        <nav className="sticky top-20 hidden flex-col gap-0.5 lg:flex" aria-label="Settings sections">
+          {SETTINGS_SECTIONS.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              className="flex h-7 items-center rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+            >
+              {section.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
+        <div className="space-y-4">
           <SettingsSection
+            id="appearance"
             title="Appearance"
             description="Paperforge uses a warm, low-contrast palette designed for long editing sessions."
           >
@@ -239,6 +266,7 @@ export function SettingsPage() {
           </SettingsSection>
 
           <SettingsSection
+            id="documents"
             title="New documents"
             description="These defaults apply whenever you create a blank PDF."
           >
@@ -281,8 +309,9 @@ export function SettingsPage() {
           </SettingsSection>
 
           <SettingsSection
+            id="editor"
             title="Editor"
-            description="Fine-tune how the canvas behaves while you work."
+            description="How the canvas behaves while you work."
           >
             <SettingRow
               label="Show grid"
@@ -345,8 +374,9 @@ export function SettingsPage() {
           </SettingsSection>
 
           <SettingsSection
+            id="storage"
             title="Local data"
-            description="Paperforge is local-first. Documents, imported PDF pages, and generated previews stay in this browser."
+            description="Documents, imported PDF pages and previews stay in this browser. No account and no upload."
           >
             <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
               <div className="flex items-center justify-between">
@@ -434,33 +464,29 @@ export function SettingsPage() {
           </SettingsSection>
         </div>
 
-        <aside className="space-y-5 lg:sticky lg:top-6">
-          <div className="overflow-hidden rounded-2xl border border-forge-900/10 bg-[#193b33] p-5 text-[#e9f2ee]">
-            <div className="flex items-center gap-2 text-[#8cc7b8]">
-              <ShieldCheck className="size-4" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em]">
-                Private by design
+        <aside id="about" className="scroll-mt-20 space-y-4 xl:sticky xl:top-20">
+          <div className="rounded-lg border border-border/70 bg-card/65 p-4">
+            <div className="flex items-center gap-2 text-primary">
+              <ShieldCheck className="size-3.5" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.1em]">
+                Local-first
               </p>
             </div>
-            <p className="display-serif mt-3 text-[24px] leading-[1.12] text-[#f0f6f2]">
-              No account.
-              <br />
-              No upload.
-              <br />
-              No cloud.
+            <p className="mt-2 text-[12px] font-medium">No account. No upload.</p>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
+              PDF reading, rendering, editing and export all happen in this tab. Your files are not
+              sent to a server by Paperforge.
             </p>
-            <p className="mt-3 text-[10.5px] leading-relaxed text-[#a9c8c0]">
-              PDF reading, rendering, editing, and export all happen in this tab. Your files are
-              never sent to a server by Paperforge.
-            </p>
-            <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-[9.5px] text-[#8fb6a9]">
+            <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-2.5 text-[9.5px] text-muted-foreground">
               <Database className="size-3" />
               IndexedDB · paperforge-db
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/65 p-5">
-            <p className="micro-label">Maintenance</p>
+          <div className="rounded-lg border border-border/70 bg-card/65 p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+              Maintenance
+            </p>
             <p className="mt-2 text-[12px] font-medium">Reset workspace preferences</p>
             <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
               Restore the original theme, page defaults, and editor behaviour. Documents are not
@@ -476,6 +502,7 @@ export function SettingsPage() {
                   defaultPageSize: "a4",
                   defaultOrientation: "portrait",
                   showGrid: false,
+                  showRulers: false,
                   snapToGrid: true,
                   gridSize: 10,
                   autosave: true,
@@ -505,7 +532,7 @@ export function SettingsPage() {
             </Button>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/40 p-5 text-[10px] leading-relaxed text-muted-foreground">
+          <div className="rounded-lg border border-border/70 bg-card/40 p-4 text-[10px] leading-relaxed text-muted-foreground">
             <p className="font-medium text-foreground/80">Export project files</p>
             <p className="mt-1">
               To move a document to another browser, open it and choose{" "}
@@ -517,6 +544,7 @@ export function SettingsPage() {
             </Button>
           </div>
         </aside>
+        </div>
       </div>
 
       <ConfirmDialog

@@ -19,6 +19,7 @@ import {
   Loader2,
   Lock,
   LockOpen,
+  PanelsTopLeft,
   Minus,
   Plus,
   RotateCw,
@@ -40,6 +41,7 @@ import type {
   TextElement,
 } from "@/types/document";
 import { Button } from "@/components/ui/button";
+import { DocumentSettings } from "@/components/editor/DocumentSettings";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ContextTip } from "@/components/common/Tip";
@@ -366,6 +368,11 @@ export function PropertiesPanel({ className }: { className?: string }) {
   const [metadataTitle, setMetadataTitle] = useState(document?.title ?? "");
   const [metadataAuthor, setMetadataAuthor] = useState(document?.metadata.author ?? "");
   const [metadataSubject, setMetadataSubject] = useState(document?.metadata.subject ?? "");
+  const [panelTab, setPanelTab] = useState<"style" | "document">("style");
+
+  useEffect(() => {
+    if (selectedIds.length > 0) setPanelTab("style");
+  }, [selectedIds.length]);
 
   const page: PaperPage | undefined =
     document?.pages.find((item) => item.id === activePageId) ?? document?.pages[0];
@@ -509,27 +516,29 @@ export function PropertiesPanel({ className }: { className?: string }) {
   return (
     <aside
       className={cn(
-        "flex h-full w-[300px] shrink-0 flex-col border-l border-border/70 bg-card/90 backdrop-blur-sm",
+        "flex h-full w-[320px] shrink-0 flex-col border-l border-border/70 bg-card/95",
         className,
       )}
       aria-label="Element properties"
     >
-      <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/60 px-3.5">
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-border/60 px-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-[-0.01em]">
-            {single
-              ? elementDisplayName(single)
-              : selected.length > 1
-                ? `${selected.length} elements`
-                : "Page settings"}
+          <span className="truncate text-[11.5px] font-semibold tracking-[-0.01em]">
+            {panelTab === "document"
+              ? "Document"
+              : single
+                ? elementDisplayName(single)
+                : selected.length > 1
+                  ? `${selected.length} elements`
+                  : "Page"}
           </span>
-          {allLocked && (
+          {allLocked && panelTab === "style" && (
             <span className="rounded bg-muted px-1.5 py-0.5 text-[8.5px] font-medium uppercase tracking-wide text-muted-foreground">
               Locked
             </span>
           )}
         </div>
-        {selected.length > 0 && (
+        {selected.length > 0 && panelTab === "style" && (
           <div className="flex items-center gap-0.5">
             <IconAction
               label={allLocked ? "Unlock selection" : "Lock selection"}
@@ -537,10 +546,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
             >
               {allLocked ? <Unlock className="size-3.5" /> : <Lock className="size-3.5" />}
             </IconAction>
-            <IconAction
-              label="Duplicate selection"
-              onClick={duplicateSelection}
-            >
+            <IconAction label="Duplicate selection" onClick={duplicateSelection}>
               <Copy className="size-3.5" />
             </IconAction>
             <IconAction
@@ -554,6 +560,38 @@ export function PropertiesPanel({ className }: { className?: string }) {
         )}
       </div>
 
+      <div className="flex shrink-0 items-center gap-0.5 border-b border-border/60 px-2 py-1.5">
+        <button
+          type="button"
+          onClick={() => setPanelTab("style")}
+          className={cn(
+            "flex h-7 flex-1 items-center justify-center gap-1.5 rounded text-[10.5px] font-medium transition-colors",
+            panelTab === "style"
+              ? "bg-secondary text-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <PanelsTopLeft className="size-3.5" />
+          Style
+        </button>
+        <button
+          type="button"
+          onClick={() => setPanelTab("document")}
+          className={cn(
+            "flex h-7 flex-1 items-center justify-center gap-1.5 rounded text-[10.5px] font-medium transition-colors",
+            panelTab === "document"
+              ? "bg-secondary text-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <Layers3 className="size-3.5" />
+          Document
+        </button>
+      </div>
+
+      {panelTab === "document" ? (
+        <DocumentSettings document={document} />
+      ) : (
       <div className="min-h-0 flex-1 overflow-y-auto">
         {selected.length === 0 ? (
           <>
@@ -989,6 +1027,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
           </span>
         </div>
       </div>
+      )}
 
       <input
         ref={imageInputRef}

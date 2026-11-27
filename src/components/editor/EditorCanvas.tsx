@@ -33,6 +33,7 @@ import { useEditorStore } from "@/store/editorStore";
 import { usePreferencesStore } from "@/store/preferencesStore";
 import { usePdfPageImage } from "@/hooks/usePdfPageImage";
 import { cssFontFamily } from "@/utils/elementDefaults";
+import { visibleHeaderFooterLines } from "@/utils/headerFooter";
 import { cn, round } from "@/lib/utils";
 
 interface EditorCanvasProps {
@@ -541,6 +542,71 @@ function ElementNode({
   );
 }
 
+function rulerMarks(lengthInPoints: number, zoom: number) {
+  const marks: { point: number; major: boolean }[] = [];
+  for (let point = 0; point <= lengthInPoints; point += 25) {
+    marks.push({ point, major: point % 100 === 0 });
+  }
+  return marks.map(({ point, major }) => ({
+    ...{ point, major },
+    position: point * zoom,
+  }));
+}
+
+function HorizontalRuler({
+  lengthInPoints,
+  zoom,
+}: {
+  lengthInPoints: number;
+  zoom: number;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative h-4 shrink-0 select-none overflow-hidden rounded-sm border border-border/60 bg-card/80"
+      style={{ width: lengthInPoints * zoom }}
+    >
+      {rulerMarks(lengthInPoints, zoom).map((mark) => (
+        <span
+          key={mark.point}
+          className="absolute bottom-0 border-l border-muted-foreground/35"
+          style={{ left: mark.position, height: mark.major ? 7 : 4 }}
+        >
+          {mark.major && (
+            <span className="absolute left-1 top-0 font-mono text-[7px] leading-none text-muted-foreground/70">
+              {mark.point}
+            </span>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function VerticalRuler({
+  lengthInPoints,
+  zoom,
+}: {
+  lengthInPoints: number;
+  zoom: number;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative mt-[18px] w-4 shrink-0 select-none overflow-hidden rounded-sm border border-border/60 bg-card/80"
+      style={{ height: lengthInPoints * zoom }}
+    >
+      {rulerMarks(lengthInPoints, zoom).map((mark) => (
+        <span
+          key={mark.point}
+          className="absolute right-0 border-t border-muted-foreground/35"
+          style={{ top: mark.position, width: mark.major ? 7 : 4 }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function PageStage({
   document,
   page,
@@ -558,6 +624,7 @@ function PageStage({
   const activePageId = useEditorStore((state) => state.activePageId);
   const editRequest = useEditorStore((state) => state.editRequest);
   const showGrid = usePreferencesStore((state) => state.showGrid);
+  const showRulers = usePreferencesStore((state) => state.showRulers);
   const snapToGrid = usePreferencesStore((state) => state.snapToGrid);
   const gridSize = usePreferencesStore((state) => state.gridSize);
   const updateElement = useDocumentStore((state) => state.updateElement);
@@ -601,6 +668,11 @@ function PageStage({
 
   const source = usePdfPageImage(page.source, page.width * 2);
   const { image: sourceImage, failed: sourceFailed } = useHtmlImage(source.src);
+  const chromeLines = visibleHeaderFooterLines(document.headerFooter, {
+    document,
+    pageIndex: index,
+    pageCount: document.pages.length,
+  });
 
   const registerNode = useCallback((id: string, node: Konva.Group | null) => {
     if (node) nodeRefs.current.set(id, node);
@@ -1057,20 +1129,25 @@ function PageStage({
         {active && <span className="size-1 rounded-full bg-forge-600 dark:bg-forge-300" />}
       </div>
 
-      <div
-        className={cn(
-          "relative overflow-hidden rounded-[2px] ring-1 transition-shadow",
-          active
-            ? "paper-shadow ring-forge-600/25 dark:ring-forge-300/20"
-            : "paper-shadow ring-black/5",
-        )}
-        style={{
-          width: page.width * zoom,
-          height: page.height * zoom,
-          backgroundColor: page.background,
-          ...gridStyle,
-        }}
-      >
+      <div className="flex items-start gap-1.5">
+        {showRulers && <VerticalRuler lengthInPoints={page.height} zoom={zoom} />}
+        <div className="flex flex-col gap-1">
+          {showRulers && <HorizontalRuler lengthInPoints={page.width} zoom={zoom} />}
+          <div
+            className={cn(
+              "relative overflow-hidden rounded-[2px] ring-1 transition-shadow",
+              active
+                ? "paper-shadow ring-forge-600/25 dark:ring-forge-300/20"
+                : "paper-shadow ring-black/5",
+            )}
+            data-page-canvas={page.id}
+            style={{
+              width: page.width * zoom,
+              height: page.height * zoom,
+              backgroundColor: page.background,
+              ...gridStyle,
+            }}
+          >
         <Stage
           ref={stageRef}
           width={page.width * zoom}
@@ -1108,6 +1185,28 @@ function PageStage({
                 onDragMove={handleDragMove}
                 onDragEnd={handleDragEnd}
                 registerNode={getNodeCallback(element.id)}
+              />
+            ))}
+            {chromeLines.map((line, lineIndex) => (
+              <Text
+                key={`chrome-${lineIndex}`}
+                x={(document.headerFooter?.margin ?? 0) * 1}
+                y={
+                  line.y < 0
+                    ? page.height + line.y - line.fontSize * 1.2
+                    : line.y
+                }
+                width={Math.max(
+                  1,
+                  page.width - (document.headerFooter?.margin ?? 0) * 2,
+                )}
+                text={line.text}
+                align={line.align}
+                fontFamily="Inter, ui-sans-serif, system-ui, sans-serif"
+                fontSize={line.fontSize}
+                fill={line.color}
+                listening={false}
+                perfectDrawEnabled={false}
               />
             ))}
           </Layer>
@@ -1226,6 +1325,8 @@ function PageStage({
             aria-label="Edit text"
           />
         )}
+          </div>
+        </div>
       </div>
       <div className="text-[9px] text-muted-foreground/45">
         {round(page.width)} × {round(page.height)} pt

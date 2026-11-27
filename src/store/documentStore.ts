@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import type {
+  DocumentCollection,
+  DocumentHeaderFooter,
   DocumentSummary,
   PaperDocument,
   PaperElement,
@@ -9,19 +11,23 @@ import type {
   StoredPdfAsset,
 } from "@/types/document";
 import {
+  deleteCollectionRecord,
   deleteDocumentCascade,
   duplicateDocumentRecord,
   emptyTrash as emptyTrashRecords,
   getDocument,
+  listCollections,
   listDocumentSummaries,
   listTrashedDocumentSummaries,
   purgeExpiredTrash,
+  putCollection,
   putDocument,
   restoreDocument as restoreDocumentRecord,
   trashDocument as trashDocumentRecord,
   updateDocumentThumbnail,
   db,
 } from "@/db/database";
+import { maybeAutoVersion } from "@/services/versioning";
 import {
   createBlankDocument,
   createBlankPage,
@@ -49,6 +55,7 @@ export type ElementUpdate = {
 interface DocumentState {
   documents: DocumentSummary[];
   trashedDocuments: DocumentSummary[];
+  collections: DocumentCollection[];
   activeDocument: PaperDocument | null;
   historyPast: PaperDocument[];
   historyFuture: PaperDocument[];
@@ -78,6 +85,20 @@ interface DocumentState {
   renameDocument: (id: string, title: string) => Promise<void>;
   renameActiveDocument: (title: string) => void;
   setThumbnail: (id: string, thumbnail: string) => Promise<void>;
+  setFavorite: (id: string, favorite: boolean) => Promise<void>;
+  setCollection: (id: string, collectionId: string | null) => Promise<void>;
+  setTags: (id: string, tags: string[]) => Promise<void>;
+  bulkUpdate: (
+    ids: string[],
+    patch: { favorite?: boolean; collectionId?: string | null },
+  ) => Promise<void>;
+  createCollection: (name: string, color?: string) => Promise<DocumentCollection | null>;
+  renameCollection: (id: string, name: string) => Promise<void>;
+  deleteCollection: (id: string) => Promise<void>;
+  replaceActiveDocument: (document: PaperDocument) => void;
+  updateHeaderFooter: (patch: Partial<DocumentHeaderFooter>) => void;
+  moveElement: (pageId: string, elementId: string, toIndex: number) => void;
+  setElementOrder: (pageId: string, ids: string[]) => void;
   setError: (error: string | null) => void;
   setImporting: (value: boolean) => void;
   saveNow: () => Promise<void>;
@@ -134,6 +155,9 @@ function summarize(document: PaperDocument): DocumentSummary {
     thumbnail: document.thumbnail,
     templateId: document.templateId,
     deletedAt: document.deletedAt,
+    favorite: document.favorite,
+    collectionId: document.collectionId ?? null,
+    tags: document.tags ?? [],
   };
 }
 
@@ -183,6 +207,7 @@ async function persistActive(
   set({ saveStatus: "saving" });
   try {
     await putDocument(snapshot);
+    void maybeAutoVersion(snapshot).catch(() => undefined);
     const latest = get().activeDocument;
     if (latest?.id === snapshot.id) {
       set({
@@ -202,6 +227,7 @@ async function persistActive(
 export const useDocumentStore = create<DocumentState>((set, get) => ({
   documents: [],
   trashedDocuments: [],
+  collections: [],
   activeDocument: null,
   historyPast: [],
   historyFuture: [],
@@ -217,11 +243,12 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     try {
       // Housekeeping: drop anything that has been in the trash past retention.
       await purgeExpiredTrash().catch(() => []);
-      const [documents, trashedDocuments] = await Promise.all([
+      const [documents, trashedDocuments, collections] = await Promise.all([
         listDocumentSummaries(),
         listTrashedDocumentSummaries(),
+        listCollections(),
       ]);
-      set({ documents, trashedDocuments, initialized: true, error: null });
+      set({ documents, trashedDocuments, collections, initialized: true, error: null });
     } catch (error) {
       set({
         initialized: true,
@@ -235,11 +262,12 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   refreshDocuments: async () => {
     try {
-      const [documents, trashedDocuments] = await Promise.all([
+      const [documents, trashedDocuments, collections] = await Promise.all([
         listDocumentSummaries(),
         listTrashedDocumentSummaries(),
+        listCollections(),
       ]);
-      set({ documents, trashedDocuments });
+      set({ documents, trashedDocuments, collections });
     } catch (error) {
       set({ error: error instanceof Error ? error.message : "Could not load documents." });
     }
@@ -426,6 +454,170 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         metadata: { ...document.metadata, title: clean },
       }),
       { historyKey: "rename-document" },
+    );
+  },
+
+  setFavorite: async (id, favorite) => {
+    await db.documents.update(id, { favorite });
+    set((state) => ({
+      documents: state.documents.map((document) =>
+        document.id === id ? { ...document, favorite } : document,
+      ),
+      activeDocument:
+        state.activeDocument?.id === id
+          ? { ...state.activeDocument, favorite }
+          : state.activeDocument,
+    }));
+  },
+
+  setCollection: async (id, collectionId) => {
+    await db.documents.update(id, { collectionId });
+    set((state) => ({
+      documents: state.documents.map((document) =>
+        document.id === id ? { ...document, collectionId } : document,
+      ),
+      activeDocument:
+        state.activeDocument?.id === id
+          ? { ...state.activeDocument, collectionId }
+          : state.activeDocument,
+    }));
+  },
+
+  setTags: async (id, tags) => {
+    const clean = Array.from(new Set(tags.map((tag) => tag.trim()).filter(Boolean))).slice(0, 20);
+    await db.documents.update(id, { tags: clean });
+    set((state) => ({
+      documents: state.documents.map((document) =>
+        document.id === id ? { ...document, tags: clean } : document,
+      ),
+      activeDocument:
+        state.activeDocument?.id === id
+          ? { ...state.activeDocument, tags: clean }
+          : state.activeDocument,
+    }));
+  },
+
+  bulkUpdate: async (ids, patch) => {
+    if (ids.length === 0) return;
+    await Promise.all(ids.map((id) => db.documents.update(id, patch)));
+    set((state) => ({
+      documents: state.documents.map((document) =>
+        ids.includes(document.id) ? { ...document, ...patch } : document,
+      ),
+    }));
+  },
+
+  createCollection: async (name, color = "#0d9488") => {
+    const clean = name.trim();
+    if (!clean) return null;
+    if (get().collections.some((item) => item.name.toLowerCase() === clean.toLowerCase())) {
+      return null;
+    }
+    const now = Date.now();
+    const collection: DocumentCollection = {
+      id: createId("collection"),
+      name: clean.slice(0, 60),
+      color,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await putCollection(collection);
+    set((state) => ({
+      collections: [...state.collections, collection].sort((a, b) => a.name.localeCompare(b.name)),
+    }));
+    return collection;
+  },
+
+  renameCollection: async (id, name) => {
+    const clean = name.trim();
+    if (!clean) return;
+    const collection = get().collections.find((item) => item.id === id);
+    if (!collection) return;
+    const next = { ...collection, name: clean.slice(0, 60), updatedAt: Date.now() };
+    await putCollection(next);
+    set((state) => ({
+      collections: state.collections
+        .map((item) => (item.id === id ? next : item))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    }));
+  },
+
+  deleteCollection: async (id) => {
+    await deleteCollectionRecord(id);
+    set((state) => ({
+      collections: state.collections.filter((item) => item.id !== id),
+      documents: state.documents.map((document) =>
+        document.collectionId === id ? { ...document, collectionId: null } : document,
+      ),
+    }));
+  },
+
+  replaceActiveDocument: (document) => {
+    set({
+      activeDocument: document,
+      historyPast: [],
+      historyFuture: [],
+      documents: mergeSummary(get().documents, document),
+      saveStatus: "saved",
+      lastSavedAt: Date.now(),
+      error: null,
+    });
+  },
+
+  updateHeaderFooter: (patch) => {
+    get().updateActive(
+      (document) => ({
+        ...document,
+        headerFooter: {
+          enabled: true,
+          margin: 36,
+          fontSize: 8.5,
+          color: "#5f6b67",
+          showOnFirstPage: false,
+          header: { enabled: false, text: "{title}", align: "left" },
+          footer: { enabled: true, text: "{page} / {pages}", align: "center" },
+          ...(document.headerFooter ?? {}),
+          ...patch,
+        },
+      }),
+      { historyKey: `header-footer-${Object.keys(patch).join("-")}` },
+    );
+  },
+
+  moveElement: (pageId, elementId, toIndex) => {
+    get().updateActive(
+      (document) => ({
+        ...document,
+        pages: document.pages.map((page) => {
+          if (page.id !== pageId) return page;
+          const from = page.elements.findIndex((element) => element.id === elementId);
+          if (from < 0) return page;
+          const elements = [...page.elements];
+          const [moved] = elements.splice(from, 1);
+          const target = Math.max(0, Math.min(elements.length, toIndex));
+          elements.splice(target, 0, moved);
+          return { ...page, elements };
+        }),
+      }),
+      { historyKey: `move-layer-${elementId}` },
+    );
+  },
+
+  setElementOrder: (pageId, ids) => {
+    get().updateActive(
+      (document) => ({
+        ...document,
+        pages: document.pages.map((page) => {
+          if (page.id !== pageId) return page;
+          const byId = new Map(page.elements.map((element) => [element.id, element]));
+          const ordered = ids
+            .map((id) => byId.get(id))
+            .filter((element): element is PaperElement => Boolean(element));
+          const missing = page.elements.filter((element) => !ids.includes(element.id));
+          return { ...page, elements: [...ordered, ...missing] };
+        }),
+      }),
+      { historyKey: `order-${pageId}-${ids.slice(0, 4).join("-")}` },
     );
   },
 

@@ -6,6 +6,7 @@ import {
   FileOutput,
   FileText,
   HelpCircle,
+  History,
   Keyboard,
   Layers,
   LifeBuoy,
@@ -36,7 +37,7 @@ const SECTIONS: GuideSection[] = [
     summary: "Start from a blank page, a template, or an imported PDF.",
     icon: FileText,
     steps: [
-      "Choose New PDF in the sidebar, or press Ctrl+K and search for “new”.",
+      "Choose New document in the sidebar, or press Ctrl+K and search for “new”.",
       "Pick a page size (A4, A5, US Letter, A3) or enter custom millimetres.",
       "Use the toolbar to add headings, paragraphs, images, tables, shapes, and signatures.",
     ],
@@ -65,6 +66,28 @@ const SECTIONS: GuideSection[] = [
     ],
   },
   {
+    id: "organise",
+    title: "Organise and version",
+    summary: "Collections, favorites and local snapshots.",
+    icon: History,
+    steps: [
+      "Star a document to pin it in Favorites, or move it into a collection from the bulk actions bar.",
+      "Open Version history from the editor menu or the Document tab to save a checkpoint and restore an earlier state.",
+      "Snapshots are local, capped at 25 per document, and never uploaded.",
+    ],
+  },
+  {
+    id: "document",
+    title: "Header and footer",
+    summary: "Consistent page furniture without editing every page.",
+    icon: Layers,
+    steps: [
+      "Open the Document tab in the inspector and enable Header and footer.",
+      "Use tokens such as {page}, {pages}, {title} and {date}; they resolve per page.",
+      "Choose None, Minimal or Formal, then adjust margin, size, colour and alignment.",
+    ],
+  },
+  {
     id: "export",
     title: "Deliver the result",
     summary: "PDF, images, print, or a portable project file.",
@@ -79,12 +102,12 @@ const SECTIONS: GuideSection[] = [
   {
     id: "tools",
     title: "Use the PDF tool bench",
-    summary: "Nine operations, all on-device.",
+    summary: "Eleven operations, all on-device.",
     icon: Wrench,
     steps: [
       "Merge, split, rotate, reorder, remove, or extract pages.",
       "Add watermarks and page numbers with precise placement.",
-      "Turn PNG or JPEG images into clean, page-sized PDFs.",
+      "Edit metadata, impose 2/4/6/9 pages per sheet, or turn images into a PDF.",
     ],
     link: { to: "/tools", label: "Go to PDF tools" },
   },
@@ -126,24 +149,24 @@ export function HelpPage() {
   }, [query]);
 
   return (
-    <div className="mx-auto w-full max-w-[1150px] px-5 pb-20 pt-8 sm:px-8 lg:px-10">
-      <header className="flex flex-wrap items-end justify-between gap-5">
+    <div className="mx-auto w-full max-w-[1150px] px-5 pb-20 pt-7 sm:px-7 lg:px-9">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="micro-label">Help centre</p>
-          <h1 className="display-serif mt-2 text-[44px] leading-none sm:text-[52px]">
-            Learn the studio.
+          <p className="eyebrow">Help centre</p>
+          <h1 className="display mt-1.5 text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">
+            Guide and shortcuts
           </h1>
-          <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-            Everything Paperforge can do, in plain language. Search the guide, browse the shortcuts,
-            or jump straight into the tools.
+          <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
+            Every workflow in plain language. Search the guide, browse the shortcuts or open the
+            tools.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" className="bg-card/70" onClick={() => setShortcutsOpen(true)}>
+          <Button variant="outline" size="sm" className="h-8" onClick={() => setShortcutsOpen(true)}>
             <Keyboard className="size-4" />
             Shortcuts
           </Button>
-          <Button className="gap-1.5" onClick={() => setCommandOpen(true)}>
+          <Button size="sm" className="h-8 gap-1.5" onClick={() => setCommandOpen(true)}>
             <Search className="size-4" />
             Search everything
           </Button>
@@ -216,7 +239,7 @@ export function HelpPage() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="micro-label">Small things that help</p>
-            <h2 className="display-serif mt-1.5 text-[24px]">Tips from the studio</h2>
+            <h2 className="display mt-1.5 text-[24px]">Tips from the studio</h2>
           </div>
           <p className="hidden text-[10.5px] text-muted-foreground sm:block">
             Hover the icons in the editor for the same hints.
@@ -301,7 +324,7 @@ export function HelpPage() {
               <ShieldCheck className="size-4" />
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em]">Local only</p>
             </div>
-            <p className="display-serif mt-3 text-[22px] leading-[1.14] text-[#f0f6f2]">
+            <p className="display mt-3 text-[22px] leading-[1.14] text-[#f0f6f2]">
               No upload.
               <br />
               No account.

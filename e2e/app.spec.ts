@@ -11,9 +11,12 @@ import {
 test.describe("document lifecycle", () => {
   test("creates a blank PDF, edits text, and exports a real PDF", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Make paper/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
 
-    await page.getByRole("button", { name: "New PDF" }).click();
+    await page
+      .getByRole("complementary")
+      .getByRole("button", { name: "New document" })
+      .click();
     const createDialog = page.getByRole("dialog");
     await expect(createDialog.getByRole("heading", { name: "Create a blank PDF" })).toBeVisible();
     await createDialog.getByLabel("Document name").fill("E2E Report");
@@ -62,12 +65,15 @@ test.describe("document lifecycle", () => {
     });
 
     await page.goto("/");
-    await page.getByRole("button", { name: "New PDF" }).click();
+    await page
+      .getByRole("complementary")
+      .getByRole("button", { name: "New document" })
+      .click();
     const createDialog = page.getByRole("dialog");
     await createDialog.getByLabel("Document name").fill("Image Report");
     await createDialog.getByRole("button", { name: /Create document/ }).click();
     await expect(page).toHaveURL(/\/editor\/doc_[a-z0-9-]+/i);
-    await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 
     const fileChooserPromise = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: "Add image" }).click();
@@ -112,7 +118,7 @@ test.describe("document lifecycle", () => {
     await importDialog.getByRole("button", { name: "Import PDF" }).click();
 
     await expect(page).toHaveURL(/\/editor\/doc_[a-z0-9-]+/i);
-    await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     await expect(page.getByText("Page 1 of 2", { exact: true })).toBeVisible();
     await expect(page.locator("canvas").first()).toBeVisible();
 
@@ -152,7 +158,7 @@ test.describe("document lifecycle", () => {
     await expect(importDialog.getByText("PDF verified and ready to import")).toBeVisible();
     await importDialog.getByRole("button", { name: "Import PDF" }).click();
     await expect(page).toHaveURL(/\/editor\/doc_[a-z0-9-]+/i);
-    await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     const originalDocumentId = page.url().split("/").pop();
 
     await page.getByRole("button", { name: "More document actions" }).click();
@@ -181,7 +187,7 @@ test.describe("document lifecycle", () => {
     await expect(page.getByRole("textbox", { name: "Document title" })).toHaveValue(
       /^project-source( \(imported\))?$/,
     );
-    await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     await expect(page.getByText("Page 1 of 2", { exact: true })).toBeVisible();
 
     const importedDocumentId = page.url().split("/").pop();
@@ -190,12 +196,12 @@ test.describe("document lifecycle", () => {
 
   test("creates a document from a template", async ({ page }) => {
     await page.goto("/templates");
-    await expect(page.getByRole("heading", { name: "Begin with intention." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Start with a structure" })).toBeVisible();
 
     await page.getByRole("button", { name: "Use template" }).first().click();
     await expect(page).toHaveURL(/\/editor\/doc_[a-z0-9-]+/i);
     await expect(page.getByRole("textbox", { name: "Document title" })).toHaveValue("Invoice");
-    await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     await expect(page.getByText("Page 1 of 1", { exact: true })).toBeVisible();
   });
 });

@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import type { PageSizePreset } from "@/utils/pageSizes";
 import type { PdfExportOptions, PdfExportProgress } from "@/services/pdfExport";
 import { exportDocumentToPdf, pdfBytesToBlob } from "@/services/pdfExport";
+import { recordVersion } from "@/services/versioning";
 import { parsePageRanges, PdfToolError } from "@/services/pdfTools";
 import { useDocumentStore } from "@/store/documentStore";
 import { useEditorStore } from "@/store/editorStore";
@@ -183,6 +184,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
     setExporting(true);
     setProgress({ current: 0, total: pageIndices?.length ?? document.pages.length, label: "Preparing document" });
     try {
+      await recordVersion(document, "export", "Before PDF export").catch(() => undefined);
       const bytes = await exportDocumentToPdf(document, options, (next) => setProgress(next));
       downloadBlob(pdfBytesToBlob(bytes), safeFileName(options.metadata.title, "pdf"));
       setMetadata(options.metadata);

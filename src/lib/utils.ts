@@ -25,7 +25,7 @@ export function formatRelativeDate(value: number | string | Date): string {
   if (diff < hour) return `${Math.max(1, Math.floor(diff / minute))} min ago`;
   if (diff < day) return `${Math.floor(diff / hour)} hr ago`;
   if (diff < 7 * day) return `${Math.floor(diff / day)} day${Math.floor(diff / day) === 1 ? "" : "s"} ago`;
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString("en-GB", {
     month: "short",
     day: "numeric",
     year: date.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined,
@@ -35,7 +35,7 @@ export function formatRelativeDate(value: number | string | Date): string {
 export function formatDateTime(value: number | string | Date): string {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return "Unknown";
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString("en-GB", {
     month: "short",
     day: "numeric",
     year: "numeric",

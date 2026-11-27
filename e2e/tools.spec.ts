@@ -13,7 +13,7 @@ test.describe("PDF tools", () => {
     });
 
     await page.goto("/tools");
-    await expect(page.getByRole("heading", { name: "Nine precise tools." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Eleven precise tools." })).toBeVisible();
 
     await page.locator('input[type="file"]').setInputFiles([first, second]);
     await expect(page.getByText("merge-a.pdf")).toBeVisible();
@@ -42,7 +42,7 @@ test.describe("PDF tools", () => {
     });
 
     await page.goto("/tools");
-    await page.locator("aside").getByRole("button", { name: /^Split/ }).click();
+    await page.locator("main aside").getByRole("button", { name: /^Split/ }).click();
     await expect(page.getByRole("heading", { name: "Split PDF" })).toBeVisible();
 
     await page.locator('input[type="file"]').setInputFiles(source);
@@ -63,6 +63,61 @@ test.describe("PDF tools", () => {
     expect(pdf.getPageCount()).toBe(1);
   });
 
+  test("writes PDF metadata and downloads the updated file", async ({ page }, testInfo) => {
+    const source = await writePdfFixture(testInfo.outputPath("metadata-source.pdf"), {
+      pageCount: 1,
+      text: "Metadata source",
+    });
+
+    await page.goto("/tools?tool=metadata");
+    await expect(page.getByRole("heading", { name: "Edit PDF metadata" })).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles(source);
+    await page.getByLabel("Title").fill("Quarterly report");
+    await page.getByLabel("Author").fill("Studio");
+    await page.getByLabel("Subject").fill("Finance");
+    await page.getByLabel("Keywords").fill("finance, q2");
+    await page.getByRole("button", { name: "Run metadata" }).click();
+
+    await expect(page.getByText("Your PDF is ready")).toBeVisible();
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download", exact: true }).click();
+    const download = await downloadPromise;
+    const downloadPath = await download.path();
+    expect(downloadPath).toBeTruthy();
+
+    const pdf = await readDownloadedPdf(downloadPath!);
+    expect(pdf.getTitle()).toBe("Quarterly report");
+    expect(pdf.getAuthor()).toBe("Studio");
+    expect(pdf.getSubject()).toBe("Finance");
+    expect(pdf.getKeywords()).toContain("finance");
+  });
+
+  test("imposes four pages per sheet with N-up", async ({ page }, testInfo) => {
+    const source = await writePdfFixture(testInfo.outputPath("nup-source.pdf"), {
+      pageCount: 5,
+      text: "N-up source",
+    });
+
+    await page.goto("/tools?tool=nup");
+    await expect(page.getByRole("heading", { name: "N-up imposition" })).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles(source);
+    await page.getByRole("button", { name: "4-up" }).click();
+    await page.getByRole("button", { name: "Run n-up" }).click();
+
+    await expect(page.getByText("Your PDF is ready")).toBeVisible();
+    await expect(page.getByText("2 pages in total")).toBeVisible();
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download", exact: true }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("nup-source-4up.pdf");
+    const downloadPath = await download.path();
+    expect(downloadPath).toBeTruthy();
+
+    const pdf = await readDownloadedPdf(downloadPath!);
+    expect(pdf.getPageCount()).toBe(2);
+  });
+
   test("rejects an invalid page range without producing a file", async ({ page }, testInfo) => {
     const source = await writePdfFixture(testInfo.outputPath("range-source.pdf"), {
       pageCount: 3,
@@ -70,7 +125,7 @@ test.describe("PDF tools", () => {
     });
 
     await page.goto("/tools");
-    await page.locator("aside").getByRole("button", { name: /^Extract/ }).click();
+    await page.locator("main aside").getByRole("button", { name: /^Extract/ }).click();
     await page.locator('input[type="file"]').setInputFiles(source);
     await expect(page.getByText("range-source.pdf")).toBeVisible();
 

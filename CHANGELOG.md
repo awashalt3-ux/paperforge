@@ -7,8 +7,65 @@ All notable changes to Paperforge are documented here. The format follows
 
 ### Planned
 
-- Crop pages and apply headers/footers in bulk.
+- Crop pages in bulk.
 - Optional French interface alongside the existing English copy.
+
+## [2.0.0] — 2026-11-27
+
+Paperforge 2.0 is the Atelier release: a unified professional interface, a deeper local document
+model, and two new PDF tools. It stays local-first, account-free, and compatible with existing
+projects.
+
+### Added
+
+- **Favorites, collections, and tags.** Star documents from any card, create and manage collections
+  in the sidebar, tag documents in the inspector, filter the library by either, and apply favorite,
+  collection, or trash actions to a multi-selection.
+- **Local version history.** Manual checkpoints and throttled automatic snapshots (at most one every
+  three minutes, 25 per document), with a timeline dialog to restore or delete snapshots. A snapshot
+  is taken before restoring or exporting, and version storage is included in the storage gauge.
+- **Document header and footer.** Optional global header/footer with `{page}`, `{pages}`, `{title}`,
+  and `{date}` tokens; margins, first-page suppression, alignment, size, colour, and None / Minimal /
+  Formal presets. Rendered in the canvas, thumbnails, and exported PDFs.
+- **Layers panel and selection toolbar.** Real layer list with drag reordering, rename, lock, hide,
+  and multi-selection; floating toolbar with bold, italic, underline, alignment, size, colour,
+  duplicate, lock, delete, and layer order. Focus mode, rules, and guides are toggleable.
+- **Metadata editor and N-up imposition.** Read and write PDF title, author, subject, and keywords;
+  place 2, 4, 6, or 9 pages per sheet with page size, orientation, margin, and cut guides. The bench
+  now exposes eleven tools.
+- **Command palette groups.** Editor actions, favorites, versions, recent documents, destinations,
+  tools, and help are grouped in one searchable surface.
+- **New workspace surfaces.** Sidebar favorites and collections, dashboard resume row, storage and
+  statistics, templates category rail with multi-page preview, sectioned Settings, searchable Help,
+  and an English 404 with document recovery.
+
+### Changed
+
+- **Atelier design system.** Graphite and porcelain chrome around a warm paper canvas, forge-teal
+  accent, 1 px borders and three shadow levels, 4 px spacing grid, 28/32/36 px controls, 8/12 px
+  radii, and 150–220 ms motion with reduced-motion support.
+- **Typography.** Inter only for the interface, with JetBrains Mono for figures. Newsreader and its
+  webfonts were removed; the base size is 13 px, with 28–40 px display headings.
+- **Copy and hierarchy.** Poetic section names were replaced with explicit labels, the dashboard hero
+  became a compact workspace header, and privacy messaging moved to Settings and the footer.
+- **Navigation.** A 56 px top bar, 248 px collapsible sidebar, mobile drawer and bottom navigation,
+  breadcrumbs, and a consistent create/import flow.
+- **Editor chrome.** Document bar with editable title and save state, Pages / Layers sidebar,
+  Style / Document inspector, status bar, and contextual selection toolbar.
+- **Performance.** Routes are lazy-loaded behind a shared skeleton, the dashboard stays eager for a
+  fast first paint, and unused webfonts were dropped from the bundle.
+- **Persistence.** Dexie schema v2 → v3 adds `collections` and `documentVersions`, with a soft
+  migration that preserves every existing document; older project files remain importable.
+
+### Fixed
+
+- Clearing all data now also removes collections.
+- Document cards expose a stable accessible name instead of concatenating every child label.
+- Version pruning removes the oldest snapshots first and keeps the per-document cap.
+
+### Removed
+
+- The Newsreader interface font, decorative gradients, and orphaned marketing animations.
 
 ## [1.1.0] — 2026-11-11
 

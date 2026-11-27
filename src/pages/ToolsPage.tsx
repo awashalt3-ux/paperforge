@@ -8,7 +8,9 @@ import {
   Download,
   FileArchive,
   FileOutput,
+  FilePenLine,
   FileText,
+  LayoutGrid,
   FolderInput,
   Hash,
   Images,
@@ -41,11 +43,14 @@ import {
   getPdfInfo,
   imagesToPdf,
   mergePdfs,
+  nupPdf,
+  readPdfMetadata,
   removePdfPages,
   reorderPdfPages,
   rotatePdf,
   splitPdf,
   toolResultBlob,
+  updatePdfMetadata,
   type ImageInputFile,
   type PageNumberFormat,
   type PageNumberPosition,
@@ -74,7 +79,9 @@ type ToolId =
   | "images"
   | "watermark"
   | "numbers"
-  | "extract";
+  | "extract"
+  | "metadata"
+  | "nup";
 
 const ALL_TOOL_IDS: ToolId[] = [
   "merge",
@@ -86,6 +93,8 @@ const ALL_TOOL_IDS: ToolId[] = [
   "watermark",
   "numbers",
   "extract",
+  "metadata",
+  "nup",
 ];
 
 interface ToolDefinition {
@@ -180,6 +189,24 @@ const TOOLS: ToolDefinition[] = [
     kind: "pdf",
     multiple: false,
   },
+  {
+    id: "metadata",
+    title: "Edit PDF metadata",
+    short: "Metadata",
+    description: "Set the title, author, subject and keywords stored in the file.",
+    icon: FilePenLine,
+    kind: "pdf",
+    multiple: false,
+  },
+  {
+    id: "nup",
+    title: "N-up imposition",
+    short: "N-up",
+    description: "Place 2, 4, 6 or 9 pages on each printed sheet.",
+    icon: LayoutGrid,
+    kind: "pdf",
+    multiple: false,
+  },
 ];
 
 interface ToolInput {
@@ -223,6 +250,16 @@ interface ToolOptions {
   numberSize: number;
   numberColor: string;
   numberMargin: number;
+  metadataTitle: string;
+  metadataAuthor: string;
+  metadataSubject: string;
+  metadataKeywords: string;
+  nupPerSheet: 2 | 4 | 6 | 9;
+  nupPreset: "a4" | "a5" | "letter";
+  nupOrientation: "portrait" | "landscape";
+  nupMargin: number;
+  nupBorder: boolean;
+  nupBorderColor: string;
 }
 
 const DEFAULT_OPTIONS: ToolOptions = {
@@ -249,6 +286,16 @@ const DEFAULT_OPTIONS: ToolOptions = {
   numberSize: 10,
   numberColor: "#5d6663",
   numberMargin: 36,
+  metadataTitle: "",
+  metadataAuthor: "",
+  metadataSubject: "",
+  metadataKeywords: "",
+  nupPerSheet: 4,
+  nupPreset: "a4",
+  nupOrientation: "portrait",
+  nupMargin: 18,
+  nupBorder: true,
+  nupBorderColor: "#d7dbd8",
 };
 
 function baseName(name: string): string {
@@ -334,6 +381,18 @@ export function ToolsPage() {
           try {
             const info = await getPdfInfo(bytes);
             pageCount = info.pageCount;
+            if (tool.id === "metadata" && loaded.length === 0) {
+              const metadata = await readPdfMetadata(bytes);
+              // Hydrate the form without clobbering values the user typed while the PDF
+              // was still being parsed.
+              setOptions((current) => ({
+                ...current,
+                metadataTitle: current.metadataTitle || metadata.title,
+                metadataAuthor: current.metadataAuthor || metadata.author,
+                metadataSubject: current.metadataSubject || metadata.subject,
+                metadataKeywords: current.metadataKeywords || metadata.keywords.join(", "),
+              }));
+            }
           } catch (cause) {
             throw new Error(
               cause instanceof Error
@@ -551,6 +610,40 @@ export function ToolsPage() {
             pageCount: result.pageCount,
           },
         ];
+      } else if (tool.id === "metadata") {
+        setBusyLabel("Writing metadata");
+        const result = await updatePdfMetadata(inputs[0].bytes, {
+          title: options.metadataTitle,
+          author: options.metadataAuthor,
+          subject: options.metadataSubject,
+          keywords: options.metadataKeywords.split(","),
+        });
+        output = [
+          {
+            id: createId("result"),
+            name: `${outputBase}-metadata.pdf`,
+            bytes: result.bytes,
+            pageCount: result.pageCount,
+          },
+        ];
+      } else if (tool.id === "nup") {
+        setBusyLabel("Imposing pages");
+        const result = await nupPdf(inputs[0].bytes, {
+          perSheet: options.nupPerSheet,
+          preset: options.nupPreset,
+          orientation: options.nupOrientation,
+          margin: options.nupMargin,
+          border: options.nupBorder,
+          borderColor: options.nupBorderColor,
+        });
+        output = [
+          {
+            id: createId("result"),
+            name: `${outputBase}-${options.nupPerSheet}up.pdf`,
+            bytes: result.bytes,
+            pageCount: result.pageCount,
+          },
+        ];
       }
       setResults(output);
       toast.success(
@@ -622,13 +715,13 @@ export function ToolsPage() {
     <div className="mx-auto w-full max-w-[1380px] px-5 pb-20 pt-8 sm:px-8 lg:px-10">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="micro-label">The tool bench</p>
-          <h1 className="display-serif mt-2 text-[44px] leading-none sm:text-[52px]">
-            Nine precise tools.
+          <p className="eyebrow">PDF tools</p>
+          <h1 className="display mt-2 text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">
+            Eleven precise tools.
           </h1>
-          <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-            Real PDF operations, processed entirely on this device. Nothing is uploaded, and every
-            result opens for a final look in the editor.
+          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
+            Every operation runs on this device. Nothing is uploaded, and each result can be opened
+            in the editor.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-emerald-500/15 bg-emerald-500/[0.055] px-3 py-2 text-[10.5px] text-emerald-800 dark:text-emerald-300">
@@ -706,7 +799,8 @@ export function ToolsPage() {
             </span>
           </div>
 
-          <div className="space-y-6 p-5 sm:p-6">
+          <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+            <div className="space-y-5">
             <input
               ref={fileInputRef}
               type="file"
@@ -852,6 +946,28 @@ export function ToolsPage() {
                 </div>
               </div>
             )}
+
+            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                Workflow
+              </p>
+              <ol className="mt-2 space-y-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                <li>1. Add the source files and set their order.</li>
+                <li>2. Adjust the {tool.short.toLowerCase()} options.</li>
+                <li>3. Run the tool, then download or open the result in the editor.</li>
+              </ol>
+            </div>
+            </div>
+
+            <aside className="space-y-5 lg:rounded-xl lg:border lg:border-border/60 lg:bg-muted/10 lg:p-4">
+            <div className="hidden items-center gap-2 lg:flex">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                Options
+              </span>
+              <span className="ml-auto font-mono text-[9px] text-muted-foreground/60">
+                {tool.short.toLowerCase()}
+              </span>
+            </div>
 
             {toolId === "merge" && (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1058,6 +1174,151 @@ export function ToolsPage() {
                       className="font-mono text-[11px]"
                     />
                   </div>
+                </div>
+              </div>
+            )}
+
+            {toolId === "metadata" && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="metadata-title">Title</Label>
+                  <Input
+                    id="metadata-title"
+                    value={options.metadataTitle}
+                    onChange={(event) => update({ metadataTitle: event.target.value })}
+                    placeholder={firstFile ? baseName(firstFile.name) : "Document title"}
+                    maxLength={300}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="metadata-author">Author</Label>
+                  <Input
+                    id="metadata-author"
+                    value={options.metadataAuthor}
+                    onChange={(event) => update({ metadataAuthor: event.target.value })}
+                    placeholder="Name"
+                    maxLength={200}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="metadata-subject">Subject</Label>
+                  <Input
+                    id="metadata-subject"
+                    value={options.metadataSubject}
+                    onChange={(event) => update({ metadataSubject: event.target.value })}
+                    placeholder="A short description"
+                    maxLength={500}
+                  />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="metadata-keywords">Keywords</Label>
+                  <Input
+                    id="metadata-keywords"
+                    value={options.metadataKeywords}
+                    onChange={(event) => update({ metadataKeywords: event.target.value })}
+                    placeholder="invoice, 2026, client"
+                  />
+                  <p className="text-[10px] text-muted-foreground">
+                    Separate keywords with commas. Existing values are loaded when the PDF is
+                    chosen.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {toolId === "nup" && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label>Pages per sheet</Label>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {([2, 4, 6, 9] as const).map((count) => (
+                      <Button
+                        key={count}
+                        type="button"
+                        variant={options.nupPerSheet === count ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => update({ nupPerSheet: count })}
+                      >
+                        {count}-up
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Sheet size</Label>
+                  <Select
+                    value={options.nupPreset}
+                    onValueChange={(value) =>
+                      update({ nupPreset: value as ToolOptions["nupPreset"] })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="a4">A4 · 210 × 297 mm</SelectItem>
+                      <SelectItem value="a5">A5 · 148 × 210 mm</SelectItem>
+                      <SelectItem value="letter">Letter · 8.5 × 11 in</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Orientation</Label>
+                  <Select
+                    value={options.nupOrientation}
+                    onValueChange={(value) =>
+                      update({ nupOrientation: value as ToolOptions["nupOrientation"] })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="portrait">Portrait</SelectItem>
+                      <SelectItem value="landscape">Landscape</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label>Margin</Label>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {options.nupMargin} pt
+                    </span>
+                  </div>
+                  <Slider
+                    value={[options.nupMargin]}
+                    min={0}
+                    max={72}
+                    step={2}
+                    onValueChange={([value]) => update({ nupMargin: value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Cut guides</Label>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant={options.nupBorder ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => update({ nupBorder: !options.nupBorder })}
+                    >
+                      {options.nupBorder ? "Borders on" : "Borders off"}
+                    </Button>
+                    <input
+                      type="color"
+                      value={options.nupBorderColor}
+                      onChange={(event) => update({ nupBorderColor: event.target.value })}
+                      className="size-9 cursor-pointer rounded-md border border-border bg-card p-1"
+                      aria-label="Cut guide colour"
+                    />
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border/60 bg-muted/20 p-3 text-[10px] leading-relaxed text-muted-foreground sm:col-span-2">
+                  {pageCount > 0
+                    ? `${pageCount} pages become ${Math.ceil(pageCount / options.nupPerSheet)} sheet${Math.ceil(pageCount / options.nupPerSheet) === 1 ? "" : "s"}.`
+                    : "Choose a PDF to see the sheet count."}{" "}
+                  Source pages keep their proportions and are scaled to fit.
                 </div>
               </div>
             )}
@@ -1380,6 +1641,7 @@ export function ToolsPage() {
                 </div>
               </div>
             )}
+            </aside>
           </div>
         </section>
       </div>

@@ -38,7 +38,13 @@ function PageMeta({ page }: { page: PaperPage }) {
   );
 }
 
-export function PageSidebar({ className }: { className?: string }) {
+export function PageSidebar({
+  className,
+  showHeader = true,
+}: {
+  className?: string;
+  showHeader?: boolean;
+}) {
   const document = useDocumentStore((state) => state.activeDocument);
   const addPage = useDocumentStore((state) => state.addPage);
   const duplicatePage = useDocumentStore((state) => state.duplicatePage);
@@ -117,7 +123,7 @@ export function PageSidebar({ className }: { className?: string }) {
       )}
       aria-label="Document pages"
     >
-      <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/60 px-3">
+      {showHeader && <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/60 px-3">
         <div className="flex items-baseline gap-1.5">
           <span className="text-[11px] font-semibold tracking-[-0.01em]">Pages</span>
           <span className="text-[9.5px] text-muted-foreground">{pages.length}</span>
@@ -136,7 +142,7 @@ export function PageSidebar({ className }: { className?: string }) {
           </TooltipTrigger>
           <TooltipContent side="right">Add page</TooltipContent>
         </Tooltip>
-      </div>
+      </div>}
 
       <div className="flex-1 overflow-y-auto px-2.5 py-3">
         <div className="space-y-3">
@@ -190,7 +196,15 @@ export function PageSidebar({ className }: { className?: string }) {
                           : "ring-black/5 group-hover:shadow-sm",
                       )}
                     >
-                      <PagePreview page={page} width={THUMBNAIL_WIDTH} lazy />
+                      <PagePreview
+                        page={page}
+                        width={THUMBNAIL_WIDTH}
+                        lazy
+                        headerFooter={document.headerFooter}
+                        pageIndex={index}
+                        pageCount={pages.length}
+                        documentTitle={document.title}
+                      />
                     </div>
                   </div>
                 </button>

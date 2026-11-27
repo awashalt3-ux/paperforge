@@ -6,9 +6,9 @@ This document describes how Paperforge is put together: the document model, coor
 
 Paperforge is a client-only React 18 single-page application built with Vite and TypeScript. There is no server component. Routes are:
 
-- `/` — dashboard with search, filter, sort, document actions, trash, and template shortcuts.
-- `/templates` — searchable/category-filtered template library.
-- `/tools` — the nine PDF operations.
+- `/` — dashboard with resume row, stats, search, filters, favorites, collections, bulk actions, trash, and template shortcuts.
+- `/templates` — category rail, multi-page preview, and immediate template creation.
+- `/tools` — the eleven PDF operations.
 - `/help` — the searchable guide, shortcut reference, tips, and troubleshooting.
 - `/settings` — preferences, storage statistics, trash, and maintenance.
 - `/editor/:id` — the full-screen editor (outside `AppShell`).
@@ -16,7 +16,8 @@ Paperforge is a client-only React 18 single-page application built with Vite and
 
 Global dialogs (create document, import PDF, command palette, quick help, shortcuts, onboarding
 tour) are mounted once in `App.tsx` and controlled by `uiStore`/`onboardingStore`, so they are
-available from every route.
+available from every route. Every route except the dashboard is loaded with `React.lazy` behind a
+shared skeleton; the dashboard stays in the initial chunk so the first paint is immediate.
 
 ## State
 
@@ -26,6 +27,7 @@ State is intentionally split by lifetime:
 | --- | --- | --- |
 | `preferencesStore` | Theme, default page size/orientation, grid, snap, autosave, reduced motion | Zustand `persist` to localStorage |
 | `uiStore` | Dialog visibility, sidebar state, focus mode | In-memory |
+| Workspace data | Favorites, collections, tags, document versions | Dexie |
 | `editorStore` | Active page, selection, tool, zoom, pan, pending edit requests | Zustand `persist` for view state |
 | `documentStore` | Active document, undo/redo history, save status, trash, thumbnail updates | Dexie + debounced autosave |
 | `onboardingStore` | Welcome card and tour visibility | Zustand `persist` to localStorage |
@@ -41,6 +43,10 @@ The canonical types live in `src/types/document.ts`.
 ```text
 PaperDocument
   id, title, createdAt, updatedAt, templateId?, thumbnail?
+  favorite, collectionId?, tags[]
+  headerFooter?: { enabled, margin, fontSize, color, showOnFirstPage,
+                   header: { enabled, text, align },
+                   footer: { enabled, text, align } }
   metadata: { title, author, subject, keywords[], creator }
   pages: PaperPage[]
 
@@ -87,13 +93,22 @@ Imported pages add `rotationOffset` on top of the source page's `/Rotate`. Rotat
 
 `src/db/database.ts` defines Dexie tables:
 
-- `documents` — validated `PaperDocument` records.
+- `documents` — validated `PaperDocument` records, indexed by `deletedAt`, `favorite`, and `collectionId`.
 - `assets` — original PDF bytes plus name, MIME type, page count, and timestamps.
+- `collections` — named groups with timestamps.
+- `documentVersions` — compressed document snapshots with a reason, page count, and timestamp,
+  indexed by document and creation date.
 
-The schema is at version 2, which indexes `deletedAt` for the trash without migrating existing
-records. An active document has no `deletedAt`; a trashed document has a timestamp. Listing helpers
-(`listDocumentSummaries`, `listTrashedDocumentSummaries`) partition the two, and the store keeps both
-lists in memory so the dashboard can switch views without a query.
+The schema is at version 3. Version 2 indexed `deletedAt` for the trash; version 3 adds collections
+and versions and backfills `favorite: false`, `tags: []`, and `collectionId: undefined` without
+rewriting existing documents. An active document has no `deletedAt`; a trashed document has a
+timestamp. Listing helpers (`listDocumentSummaries`, `listTrashedDocumentSummaries`) partition the
+two, and the store keeps both lists in memory so the dashboard can switch views without a query.
+
+Version snapshots are taken manually, before restoring or exporting, and automatically after edits
+with a three-minute throttle. The store keeps at most 25 versions per document and deletes the
+oldest first; version bytes are included in the Settings storage gauge. Removing a document cascades
+to its versions.
 
 Deleting a document is a two-stage flow:
 
@@ -134,6 +149,7 @@ Unsupported or damaged files are reported in the import dialog and nothing is wr
 - **Editor pages** — text is drawn as vector glyphs with `drawText`, using wrapped lines, alignment, letter spacing, underline, and baseline adjustment (`0.8 × fontSize`). Images are embedded from data URLs. Shapes, highlights, and tables are drawn with pdf-lib operators and graphics-state transforms.
 - **Fonts** — Inter is fetched from `public/fonts` and embedded/subset through fontkit. If Inter cannot load, the resolver falls back to the matching standard PDF font, with text sanitised for WinAnsi. `@pdf-lib/fontkit`'s ES bundle exports a default object while its type declarations describe named exports, so the service normalises both shapes before calling `registerFontkit`.
 - **Metadata** — title, author, subject, keywords, creator, and producer are written to the output document.
+- **Header and footer** — `src/utils/headerFooter.ts` expands `{page}`, `{pages}`, `{title}`, and `{date}`, resolves alignment, and produces the same primitives used by the Konva canvas, thumbnails, and pdf-lib export.
 - **Page selection** — `pageIndices` is resolved by `parsePageRanges` in the export dialog, validated against the current document.
 - **Output** — bytes are wrapped in a typed `Blob` and downloaded through a temporary object URL, with a safe filename.
 
@@ -170,26 +186,27 @@ sanitized against path traversal and invalid filename characters.
 
 ## Styling and fonts
 
-Tailwind consumes the design tokens in `src/styles/globals.css`. Interface fonts (Inter,
-Newsreader, JetBrains Mono) are self-hosted from `public/webfonts/` and declared in
-`src/styles/fonts.css`, so the app makes no runtime font requests and works offline. The export
-engine uses the separate TTF files in `public/fonts/`.
+Tailwind consumes the Atelier design tokens in `src/styles/globals.css`: graphite and porcelain
+surfaces, a warm paper canvas, forge-teal accent, three shadow levels, and semantic light/dark
+values. Interface fonts (Inter for text, JetBrains Mono for figures) are self-hosted from
+`public/webfonts/` and declared in `src/styles/fonts.css`, so the app makes no runtime font requests
+and works offline. The export engine uses the separate Inter TTFs in `public/fonts/`.
 
 ## PDF tools
 
-`src/services/pdfTools.ts` contains all nine operations and shared helpers. Each operation:
+`src/services/pdfTools.ts` contains all eleven operations and shared helpers. Each operation:
 
 1. Loads bytes with pdf-lib.
 2. Rejects empty/encrypted/corrupt input with `PdfToolError` and a stable code.
 3. Validates page ranges or order before mutating.
 4. Writes a new document, leaving the source untouched.
 
-Watermarks and page numbers use the same visual-page transforms as export so placement remains correct on rotated and cropped source pages. Images-to-PDF accepts only PNG/JPEG, validates image headers and dimensions, fits the image inside the margin-aware page, and paints the selected background. Results are downloaded as PDFs or imported into the editor through the normal PDF import pipeline.
+Watermarks and page numbers use the same visual-page transforms as export so placement remains correct on rotated and cropped source pages. Images-to-PDF accepts only PNG/JPEG, validates image headers and dimensions, fits the image inside the margin-aware page, and paints the selected background. Metadata reads and writes title, author, subject, and keywords. N-up embeds source pages into a grid of 2, 4, 6, or 9 per sheet with page size, orientation, margins, and optional cut guides. Results are downloaded as PDFs or imported into the editor through the normal PDF import pipeline.
 
 ## Testing
 
-- **Vitest** (`src/**/*.test.ts`) runs in jsdom. It covers affine math, page geometry, size presets, validation schemas, all PDF tool operations, template construction, ID regeneration, file validation, ZIP packaging, and the shortcut and tips registries. `src/tests/setup.ts` polyfills `Blob.arrayBuffer` for jsdom.
-- **Playwright** (`e2e/*.spec.ts`) runs against a Vite server on port 4173. It creates documents, edits text inline, exports and re-parses PDFs, imports a generated PDF and checks that its vector pages survive export, instantiates templates, exercises merge/split/range validation, verifies PNG export, moves documents through the trash, and checks the help centre and welcome tour. Fixtures are generated at runtime with pdf-lib; downloaded PDFs are inspected with pdf-lib and PDF.js.
+- **Vitest** (`src/**/*.test.ts`) runs in jsdom. It covers affine math, page geometry, size presets, validation schemas, header/footer token rendering, all PDF tool operations (including metadata and N-up), template construction, ID regeneration, file validation, ZIP packaging, and the shortcut and tips registries. `src/tests/setup.ts` polyfills `Blob.arrayBuffer` for jsdom.
+- **Playwright** (`e2e/*.spec.ts`) runs against a Vite server on port 4173. It creates documents, edits text inline, exports and re-parses PDFs with header/footer tokens, imports a generated PDF and checks that its vector pages survive export, instantiates templates, exercises merge/split/metadata/N-up/range validation, verifies PNG export, favorites and collections, manual version checkpoints, moves documents through the trash, and checks the help centre, 404 recovery, and welcome tour. Fixtures are generated at runtime with pdf-lib; downloaded PDFs are inspected with pdf-lib and PDF.js.
 
 The Playwright configuration starts the dev server automatically and reuses an existing server outside CI. Install the Chromium binary once with `npx playwright install chromium`.
 

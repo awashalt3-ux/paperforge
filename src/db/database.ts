@@ -1,8 +1,14 @@
 import Dexie, { type Table } from "dexie";
-import type { DocumentSummary, PaperDocument, StoredPdfAsset } from "@/types/document";
+import type {
+  DocumentCollection,
+  DocumentSummary,
+  DocumentVersion,
+  PaperDocument,
+  StoredPdfAsset,
+} from "@/types/document";
 
 export const DB_NAME = "paperforge-db";
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 /** Documents live in the trash for this long before they are purged. */
 export const TRASH_RETENTION_DAYS = 30;
@@ -23,6 +29,8 @@ export function trashDaysRemaining(deletedAt: number, now = Date.now()): number 
 export class PaperforgeDatabase extends Dexie {
   documents!: Table<PaperDocument, string>;
   pdfAssets!: Table<StoredPdfAsset, string>;
+  collections!: Table<DocumentCollection, string>;
+  documentVersions!: Table<DocumentVersion, string>;
 
   constructor() {
     super(DB_NAME);
@@ -31,10 +39,16 @@ export class PaperforgeDatabase extends Dexie {
       pdfAssets: "id, documentId, createdAt",
     });
     // v2 adds a deletedAt index so the trash can be queried without scanning.
-    // Existing documents are untouched; the index is simply not populated yet.
-    this.version(DB_VERSION).stores({
+    this.version(2).stores({
       documents: "id, updatedAt, createdAt, title, templateId, deletedAt",
       pdfAssets: "id, documentId, createdAt",
+    });
+    // v3 adds workspace collections and local version history.
+    this.version(DB_VERSION).stores({
+      documents: "id, updatedAt, createdAt, title, templateId, deletedAt, collectionId",
+      pdfAssets: "id, documentId, createdAt",
+      collections: "id, name, createdAt",
+      documentVersions: "id, documentId, createdAt",
     });
   }
 }
@@ -51,6 +65,9 @@ export function toSummary(document: PaperDocument): DocumentSummary {
     thumbnail: document.thumbnail,
     templateId: document.templateId,
     deletedAt: document.deletedAt,
+    favorite: document.favorite,
+    collectionId: document.collectionId ?? null,
+    tags: document.tags ?? [],
   };
 }
 
@@ -95,10 +112,11 @@ export async function restoreDocument(id: string): Promise<void> {
   await db.documents.update(id, { deletedAt: undefined, updatedAt: Date.now() });
 }
 
-/** Permanently remove a document and every PDF asset it owns. */
+/** Permanently remove a document and everything it owns. */
 export async function deleteDocumentCascade(id: string): Promise<void> {
-  await db.transaction("rw", db.documents, db.pdfAssets, async () => {
+  await db.transaction("rw", db.documents, db.pdfAssets, db.documentVersions, async () => {
     await db.pdfAssets.where("documentId").equals(id).delete();
+    await db.documentVersions.where("documentId").equals(id).delete();
     await db.documents.delete(id);
   });
 }
@@ -189,9 +207,66 @@ export async function duplicateDocumentRecord(
   return clone;
 }
 
-export async function clearAllData(): Promise<void> {
-  await db.transaction("rw", db.documents, db.pdfAssets, async () => {
-    await db.documents.clear();
-    await db.pdfAssets.clear();
+/* -------------------------------------------------------------------------- */
+/* Collections                                                                */
+/* -------------------------------------------------------------------------- */
+
+export async function listCollections(): Promise<DocumentCollection[]> {
+  const items = await db.collections.toArray();
+  return items.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function putCollection(collection: DocumentCollection): Promise<void> {
+  await db.collections.put(collection);
+}
+
+export async function deleteCollectionRecord(id: string): Promise<void> {
+  await db.transaction("rw", db.collections, db.documents, async () => {
+    await db.collections.delete(id);
+    const docs = await db.documents.where("collectionId").equals(id).toArray();
+    for (const document of docs) {
+      await db.documents.update(document.id, { collectionId: null });
+    }
   });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Version history                                                            */
+/* -------------------------------------------------------------------------- */
+
+export async function putVersion(version: DocumentVersion): Promise<void> {
+  await db.documentVersions.put(version);
+}
+
+export async function listVersions(documentId: string): Promise<DocumentVersion[]> {
+  const versions = await db.documentVersions.where("documentId").equals(documentId).toArray();
+  return versions.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function getVersion(id: string): Promise<DocumentVersion | undefined> {
+  return db.documentVersions.get(id);
+}
+
+export async function deleteVersionRecord(id: string): Promise<void> {
+  await db.documentVersions.delete(id);
+}
+
+export async function deleteVersionsForDocument(documentId: string): Promise<void> {
+  await db.documentVersions.where("documentId").equals(documentId).delete();
+}
+
+export async function clearAllData(): Promise<void> {
+  await db.transaction(
+    "rw",
+    db.documents,
+    db.pdfAssets,
+    db.collections,
+    db.documentVersions,
+    async () => {
+      await db.documents.clear();
+      await db.pdfAssets.clear();
+      await db.collections.clear();
+      await db.documentVersions.clear();
+    },
+  );
 }

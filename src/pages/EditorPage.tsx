@@ -14,11 +14,15 @@ import {
   ChevronRight,
   CloudOff,
   Download,
+  Eye,
   FileDown,
   FileOutput,
+  FileText,
   Grid3X3,
+  History,
   ImageDown,
   Keyboard,
+  Layers3,
   Loader2,
   Magnet,
   Maximize2,
@@ -31,6 +35,7 @@ import {
   PencilLine,
   Printer,
   Redo2,
+  Ruler,
   Save,
   ShieldCheck,
   Sparkles,
@@ -50,11 +55,21 @@ import { BrandMark } from "@/components/common/Brand";
 import { EditorCanvas } from "@/components/editor/EditorCanvas";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
 import { PageSidebar } from "@/components/editor/PageSidebar";
+import { LayersPanel } from "@/components/editor/LayersPanel";
 import { PropertiesPanel } from "@/components/editor/PropertiesPanel";
+import { SelectionToolbar } from "@/components/editor/SelectionToolbar";
+import { VersionHistoryDialog } from "@/components/editor/VersionHistoryDialog";
 import { ShortcutsDialog } from "@/components/editor/ShortcutsDialog";
 import { SignatureDialog } from "@/components/editor/SignatureDialog";
 import { ExportDialog } from "@/components/pdf/ExportDialog";
 import { ExportImagesDialog } from "@/components/pdf/ExportImagesDialog";
+import { PagePreview } from "@/components/pdf/PagePreview";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -250,12 +265,16 @@ export function EditorPage() {
 
   const autosave = usePreferencesStore((state) => state.autosave);
   const showGrid = usePreferencesStore((state) => state.showGrid);
+  const showRulers = usePreferencesStore((state) => state.showRulers);
   const snapToGrid = usePreferencesStore((state) => state.snapToGrid);
 
   const [loadState, setLoadState] = useState<"loading" | "ready" | "missing">("loading");
   const [loadNonce, setLoadNonce] = useState(0);
   const [titleDraft, setTitleDraft] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [leftTab, setLeftTab] = useState<"pages" | "layers">("pages");
   const [exportImagesOpen, setExportImagesOpen] = useState(false);
   const [printBusy, setPrintBusy] = useState(false);
   const [signatureOpen, setSignatureOpen] = useState(false);
@@ -796,6 +815,11 @@ export function EditorPage() {
     preferences.setSnapToGrid(!preferences.snapToGrid);
   }, []);
 
+  const toggleRulers = useCallback(() => {
+    const preferences = usePreferencesStore.getState();
+    preferences.setShowRulers(!preferences.showRulers);
+  }, []);
+
   const handleExportProject = useCallback(async () => {
     const current = useDocumentStore.getState().activeDocument;
     if (!current) return;
@@ -1101,6 +1125,17 @@ export function EditorPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const onEditorAction = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail === "export") setExportOpen(true);
+      if (detail === "versions") setHistoryOpen(true);
+      if (detail === "focus") useEditorStore.getState().toggleFocusMode();
+    };
+    window.addEventListener("paperforge:editor-action", onEditorAction);
+    return () => window.removeEventListener("paperforge:editor-action", onEditorAction);
+  }, []);
+
   const handleRetry = () => {
     useDocumentStore.getState().setError(null);
     setLoadNonce((value) => value + 1);
@@ -1128,7 +1163,7 @@ export function EditorPage() {
           <div className="mx-auto grid size-11 place-items-center rounded-xl bg-destructive/10 text-destructive ring-1 ring-destructive/15">
             <AlertTriangle className="size-5" />
           </div>
-          <h1 className="display-serif mt-5 text-[28px] leading-tight">
+          <h1 className="display mt-5 text-[28px] leading-tight">
             This document could not be opened.
           </h1>
           <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
@@ -1317,6 +1352,17 @@ export function EditorPage() {
           </Tooltip>
 
           <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 gap-1.5 px-2.5 text-muted-foreground"
+            onClick={() => setPreviewOpen(true)}
+            aria-label="Preview the document"
+          >
+            <Eye className="size-3.5" />
+            <span className="hidden sm:inline">Preview</span>
+          </Button>
+
+          <Button
             size="sm"
             className="h-8 gap-1.5 px-2.5"
             onClick={() => setExportOpen(true)}
@@ -1344,6 +1390,10 @@ export function EditorPage() {
                 <span className="ml-auto font-mono text-[9px] text-muted-foreground/70">
                   Ctrl S
                 </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setPreviewOpen(true)} className="gap-2">
+                <Eye />
+                Preview document
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setExportOpen(true)} className="gap-2">
                 <Download />
@@ -1377,6 +1427,10 @@ export function EditorPage() {
               >
                 <Keyboard />
                 Keyboard shortcuts
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setHistoryOpen(true)} className="gap-2">
+                <History />
+                Version history
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => useEditorStore.getState().toggleFocusMode()}
@@ -1416,7 +1470,43 @@ export function EditorPage() {
 
       <div className="relative flex min-h-0 flex-1">
         {!focusMode && leftPanelOpen && (
-          <PageSidebar className="hidden md:flex" />
+          <aside className="hidden w-[228px] shrink-0 flex-col border-r border-border/70 bg-card/65 md:flex">
+            <div className="flex h-10 shrink-0 items-center gap-0.5 border-b border-border/60 px-2 py-1.5">
+              <button
+                type="button"
+                onClick={() => setLeftTab("pages")}
+                className={cn(
+                  "flex h-7 flex-1 items-center justify-center gap-1.5 rounded text-[10.5px] font-medium transition-colors",
+                  leftTab === "pages"
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+                aria-pressed={leftTab === "pages"}
+              >
+                <FileText className="size-3.5" />
+                Pages
+              </button>
+              <button
+                type="button"
+                onClick={() => setLeftTab("layers")}
+                className={cn(
+                  "flex h-7 flex-1 items-center justify-center gap-1.5 rounded text-[10.5px] font-medium transition-colors",
+                  leftTab === "layers"
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+                aria-pressed={leftTab === "layers"}
+              >
+                <Layers3 className="size-3.5" />
+                Layers
+              </button>
+            </div>
+            {leftTab === "pages" ? (
+              <PageSidebar showHeader={false} className="w-full border-r-0 bg-transparent" />
+            ) : (
+              <LayersPanel />
+            )}
+          </aside>
         )}
 
         <EditorCanvas
@@ -1424,6 +1514,8 @@ export function EditorPage() {
           onEditingChange={setEditingText}
           className="min-h-0"
         />
+
+        <SelectionToolbar hidden={focusMode} />
 
         {!focusMode && rightPanelOpen && (
           <PropertiesPanel className="hidden lg:flex" />
@@ -1515,6 +1607,23 @@ export function EditorPage() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
+                variant={showRulers ? "secondary" : "ghost"}
+                size="icon-xs"
+                className="size-5 text-muted-foreground/80"
+                onClick={toggleRulers}
+                aria-pressed={showRulers}
+                aria-label="Toggle rulers"
+              >
+                <Ruler className="size-3" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              {showRulers ? "Hide page rulers" : "Show page rulers"}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
                 variant={snapToGrid ? "secondary" : "ghost"}
                 size="icon-xs"
                 className="size-5 text-muted-foreground/80"
@@ -1554,6 +1663,57 @@ export function EditorPage() {
       )}
 
       <ExportDialog open={exportOpen} onOpenChange={setExportOpen} />
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent
+          hideClose
+          className="max-h-[94vh] max-w-[960px] gap-0 overflow-hidden p-0"
+        >
+          <div className="flex items-start justify-between gap-4 border-b border-border/70 px-5 py-4">
+            <div>
+              <DialogTitle className="text-[16px] font-semibold tracking-[-0.015em]">
+                {doc.title}
+              </DialogTitle>
+              <DialogDescription className="mt-0.5 text-[11px]"
+              >
+                Read-only preview · {doc.pages.length} page
+                {doc.pages.length === 1 ? "" : "s"}
+              </DialogDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPreviewOpen(false)}
+            >
+              Close
+            </Button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto bg-muted/40 p-4 sm:p-6">
+            <div className="mx-auto flex w-max min-w-full flex-col items-center gap-5">
+              {doc.pages.map((page, index) => (
+                <div key={page.id} className="space-y-1.5">
+                  <div className="paper-shadow overflow-hidden rounded-sm bg-white">
+                    <PagePreview
+                      page={page}
+                      width={page.width > page.height ? 620 : 440}
+                      lazy={false}
+                      headerFooter={doc.headerFooter}
+                      pageIndex={index}
+                      pageCount={doc.pages.length}
+                      documentTitle={doc.title}
+                    />
+                  </div>
+                  <p className="text-center font-mono text-[9px] text-muted-foreground">
+                    Page {index + 1} of {doc.pages.length}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+      {doc && (
+        <VersionHistoryDialog open={historyOpen} onOpenChange={setHistoryOpen} />
+      )}
       <ExportImagesDialog open={exportImagesOpen} onOpenChange={setExportImagesOpen} />
       <SignatureDialog
         open={signatureOpen}

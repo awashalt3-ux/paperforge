@@ -63,7 +63,7 @@ const STEPS = [
   {
     icon: CheckCircle2,
     title: "Finish and deliver",
-    body: "Export a print-ready PDF with vector text, save PNG or JPEG images, print, or run one of the nine PDF tools. Autosave keeps your work safe.",
+    body: "Export a print-ready PDF with vector text, save PNG or JPEG images, print, or run one of the eleven PDF tools. Autosave keeps your work safe.",
   },
 ];
 
@@ -78,7 +78,7 @@ export function WelcomeCard({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-forge-600/15 bg-gradient-to-br from-forge-600/[0.07] via-card/70 to-card/60 p-5",
+        "relative overflow-hidden rounded-lg border border-border/70 bg-card/60 p-4",
         className,
       )}
     >
@@ -146,7 +146,7 @@ export function OnboardingTour() {
       }}
     >
       <DialogContent hideClose className="max-w-[480px] gap-0 overflow-hidden p-0">
-        <DialogHeader className="relative flex-row items-start gap-3 space-y-0 border-b border-border/60 bg-gradient-to-br from-forge-800 via-forge-700 to-forge-900 px-6 py-5 text-forge-50">
+        <DialogHeader className="relative flex-row items-start gap-3 space-y-0 border-b border-border/60 bg-forge-900 px-6 py-5 text-forge-50">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/12 ring-1 ring-white/15">
             <Icon className="size-4" />
           </span>
@@ -154,7 +154,7 @@ export function OnboardingTour() {
             <DialogDescription className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-forge-200/80">
               Getting started · {step + 1} of {STEPS.length}
             </DialogDescription>
-            <DialogTitle className="display-serif mt-1 text-[22px] leading-tight text-white">
+            <DialogTitle className="display mt-1 text-[22px] leading-tight text-white">
               {current.title}
             </DialogTitle>
           </div>

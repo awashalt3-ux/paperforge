@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FileText, Loader2 } from "lucide-react";
-import type { DocumentSummary, PaperPage } from "@/types/document";
+import type { DocumentSummary, PaperDocument, PaperPage } from "@/types/document";
 import { getDocument } from "@/db/database";
 import { PagePreview } from "@/components/pdf/PagePreview";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ export function DocumentThumbnail({
   className,
 }: DocumentThumbnailProps) {
   const [page, setPage] = useState<PaperPage | null>(null);
+  const [record, setRecord] = useState<PaperDocument | null>(null);
   const [loading, setLoading] = useState(!summary.thumbnail);
   const [thumbnailError, setThumbnailError] = useState(false);
 
@@ -31,7 +32,10 @@ export function DocumentThumbnail({
     setLoading(true);
     getDocument(summary.id)
       .then((document) => {
-        if (!cancelled) setPage(document?.pages[0] ?? null);
+        if (!cancelled) {
+          setRecord(document ?? null);
+          setPage(document?.pages[0] ?? null);
+        }
       })
       .catch(() => {
         if (!cancelled) setPage(null);
@@ -61,7 +65,15 @@ export function DocumentThumbnail({
     const width = Math.max(24, page.width * scale);
     return (
       <div className={cn("paper-shadow overflow-hidden rounded-[2px] bg-white", className)}>
-        <PagePreview page={page} width={width} lazy={false} />
+        <PagePreview
+          page={page}
+          width={width}
+          lazy={false}
+          headerFooter={record?.headerFooter}
+          pageIndex={0}
+          pageCount={record?.pages.length ?? 1}
+          documentTitle={record?.title ?? summary.title}
+        />
       </div>
     );
   }

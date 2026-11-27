@@ -100,6 +100,45 @@ export interface PdfMetadata {
   creator: string;
 }
 
+export type HeaderFooterAlign = "left" | "center" | "right";
+
+export interface HeaderFooterSlot {
+  enabled: boolean;
+  text: string;
+  align: HeaderFooterAlign;
+}
+
+export interface DocumentHeaderFooter {
+  enabled: boolean;
+  /** Distance from the page edge, in points. */
+  margin: number;
+  fontSize: number;
+  color: string;
+  showOnFirstPage: boolean;
+  header: HeaderFooterSlot;
+  footer: HeaderFooterSlot;
+}
+
+export interface DocumentCollection {
+  id: string;
+  name: string;
+  color: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type VersionReason = "manual" | "autosave" | "export" | "import" | "restore";
+
+export interface DocumentVersion {
+  id: string;
+  documentId: string;
+  createdAt: number;
+  reason: VersionReason;
+  label?: string;
+  pageCount: number;
+  snapshot: PaperDocument;
+}
+
 export interface PaperDocument {
   id: string;
   title: string;
@@ -110,6 +149,11 @@ export interface PaperDocument {
   templateId?: string;
   /** Set when the document is in the trash. Missing on active documents. */
   deletedAt?: number;
+  /** Workspace organisation. Optional for documents created before v2. */
+  favorite?: boolean;
+  collectionId?: string | null;
+  tags?: string[];
+  headerFooter?: DocumentHeaderFooter;
   metadata: PdfMetadata;
 }
 
@@ -123,6 +167,9 @@ export interface DocumentSummary {
   templateId?: string;
   /** Set when the document sits in the trash. Documents in the trash are not listed by default. */
   deletedAt?: number;
+  favorite?: boolean;
+  collectionId?: string | null;
+  tags?: string[];
 }
 
 export type EditorTool =

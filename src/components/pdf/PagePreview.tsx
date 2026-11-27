@@ -1,8 +1,15 @@
 import { useState } from "react";
 import { AlertTriangle, FileWarning, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { PaperElement, PaperPage, TableElement, TextElement } from "@/types/document";
+import type {
+  DocumentHeaderFooter,
+  PaperElement,
+  PaperPage,
+  TableElement,
+  TextElement,
+} from "@/types/document";
 import { cssFontFamily } from "@/utils/elementDefaults";
+import { visibleHeaderFooterLines } from "@/utils/headerFooter";
 import { useInViewport, usePdfPageImage } from "@/hooks/usePdfPageImage";
 
 interface PagePreviewProps {
@@ -12,6 +19,10 @@ interface PagePreviewProps {
   lazy?: boolean;
   interactive?: boolean;
   onClick?: () => void;
+  headerFooter?: DocumentHeaderFooter;
+  pageIndex?: number;
+  pageCount?: number;
+  documentTitle?: string;
 }
 
 function textStyle(element: TextElement, scale: number): React.CSSProperties {
@@ -192,6 +203,10 @@ export function PagePreview({
   lazy = true,
   interactive = false,
   onClick,
+  headerFooter,
+  pageIndex = 0,
+  pageCount = 1,
+  documentTitle = "",
 }: PagePreviewProps) {
   const { ref, inView } = useInViewport<HTMLDivElement>("480px");
   const shouldLoad = !lazy || inView;
@@ -200,6 +215,11 @@ export function PagePreview({
   const scale = width / page.width;
   const height = page.height * scale;
   const missingSource = page.source && source.error;
+  const chromeLines = visibleHeaderFooterLines(headerFooter, {
+    document: { title: documentTitle },
+    pageIndex,
+    pageCount,
+  });
 
   return (
     <div
@@ -248,6 +268,32 @@ export function PagePreview({
         </div>
       )}
       {page.elements.map((element) => renderElement(element, scale))}
+      {chromeLines.map((line, index) => (
+        <div
+          key={`chrome-${index}`}
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: (headerFooter?.margin ?? 0) * scale,
+            right: (headerFooter?.margin ?? 0) * scale,
+            top:
+              line.y < 0
+                ? page.height * scale - Math.abs(line.y) * scale - line.fontSize * 1.2 * scale
+                : line.y * scale,
+            textAlign: line.align,
+            fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+            fontSize: line.fontSize * scale,
+            lineHeight: 1.2,
+            color: line.color,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            pointerEvents: "none",
+            zIndex: 2,
+          }}
+        >
+          {line.text}
+        </div>
+      ))}
     </div>
   );
 }

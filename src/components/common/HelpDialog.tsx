@@ -14,7 +14,7 @@ import { tipsFor } from "@/lib/tips";
 const QUICK_HELP = [
   {
     title: "Start a document",
-    body: "Use New PDF for a blank page, Import PDF to keep an existing file intact, or pick a template for a head start.",
+    body: "Use New document for a blank page, Import PDF to keep an existing file intact, or pick a template for a head start.",
   },
   {
     title: "Edit anything",

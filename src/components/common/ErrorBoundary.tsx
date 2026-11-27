@@ -30,8 +30,8 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="mx-auto grid size-11 place-items-center rounded-full bg-destructive/10 text-destructive">
             <AlertTriangle className="size-5" />
           </div>
-          <h1 className="display-serif mt-4 text-2xl text-foreground">
-            Something interrupted the forge.
+          <h1 className="display mt-4 text-2xl text-foreground">
+            Something went wrong.
           </h1>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
             Your saved documents are still in this browser. Reload the studio to continue where

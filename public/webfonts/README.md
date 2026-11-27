@@ -6,7 +6,6 @@ and works fully offline.
 | Family | Files | License |
 | --- | --- | --- |
 | [Inter](https://rsms.me/inter/) | `inter-*.woff2` | SIL Open Font License 1.1 |
-| [Newsreader](https://fonts.google.com/specimen/Newsreader) | `newsreader-*.woff2` | SIL Open Font License 1.1 |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | `jetbrains-mono-*.woff2` | SIL Open Font License 1.1 |
 
 Each family is split into `latin` and `latin-ext` subsets. The `@font-face` declarations

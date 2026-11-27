@@ -1,6 +1,6 @@
 # Paperforge
 
-A local-first, open-source PDF studio for designing, editing, and processing documents in the browser. Paperforge combines a Canva-style canvas editor with practical Acrobat-style PDF tools: create a document from scratch, import an existing PDF, edit a template, or run one of nine file operations — all without uploading a byte.
+A local-first, open-source PDF studio for designing, editing, and processing documents in the browser. Paperforge combines a canvas editor with practical PDF tools: create a document from scratch, import an existing PDF, edit a template, or run one of eleven file operations — all without uploading a byte.
 
 ![Paperforge](public/favicon.svg)
 
@@ -12,14 +12,16 @@ A local-first, open-source PDF studio for designing, editing, and processing doc
 
 - **Nothing leaves the device.** No server, no account, no telemetry. Documents and imported PDFs live in IndexedDB; PDF reading, rendering, editing, and writing happen in the tab.
 - **Real vectors, real text.** Export draws glyphs with embedded Inter fonts instead of flattening to images. Imported pages keep their original vectors, fonts, and annotations.
-- **A studio, not a demo.** Undo history, autosave, trash recovery, multi-select alignment, snap guides, templates, and a command palette are all present.
+- **A studio, not a demo.** Undo history, autosave, versions, trash recovery, favorites and collections, multi-select alignment, snap guides, templates, and a command palette are all present.
 - **Open and auditable.** The whole app is a Vite + React + TypeScript project you can read, fork, and self-host.
 
 ## Highlights
 
 ### Editor
 
-- Konva canvas with page thumbnails, add/duplicate/rotate/reorder/delete pages, undo/redo (60 snapshots), zoom and pan, snap-to-grid, alignment guides, marquee and multi-select, layer ordering, locking, inline text editing, copy/cut/paste/duplicate, and keyboard shortcuts.
+- Konva canvas with page thumbnails, add/duplicate/rotate/reorder/delete pages, undo/redo (60 snapshots), zoom and pan, snap-to-grid, alignment guides, marquee and multi-select, inline text editing, copy/cut/paste/duplicate, and keyboard shortcuts.
+- **Pages / Layers** sidebar with drag reordering, rename, lock, hide, and multi-selection, plus a floating toolbar for type styles, alignment, colour, order, duplicate, lock, and delete.
+- **Style / Document** inspector for element properties, page setup, header and footer, collection, tags, and metadata.
 - Real elements: headings, paragraphs, notes, images, logos, tables, rectangles, ellipses, lines, highlights, and hand-drawn signatures.
 - Contextual tips in the properties panel, plus a full help centre and shortcut reference.
 
@@ -34,16 +36,18 @@ A local-first, open-source PDF studio for designing, editing, and processing doc
 ### Templates and tools
 
 - **Eight editable templates** — invoice, professional quotation, resume/CV, business letter, project proposal, meeting report, certificate, and contract. Everything is built from real elements, not background images.
-- **Nine PDF tools** — merge, split, rotate, remove pages, reorder, images to PDF, watermark, page numbers, and extract pages. Each is deep-linkable (`/tools?tool=split`) and results can be downloaded individually, as a ZIP, or opened in the editor.
+- **Eleven PDF tools** — merge, split, rotate, remove pages, reorder, images to PDF, watermark, page numbers, extract pages, metadata editing, and N-up imposition. Each is deep-linkable (`/tools?tool=split`) and results can be downloaded individually, as a ZIP, or opened in the editor.
 
 ### Workspace
 
-- **Search that works** — `Ctrl/Cmd+K` opens a command palette covering recent documents, destinations, PDF tools, help, and create/import actions, with full keyboard navigation.
+- **Search that works** — `Ctrl/Cmd+K` opens a command palette covering recent documents, favorites, editor actions, versions, destinations, PDF tools, help, and create/import actions, with full keyboard navigation.
+- **Favorites, collections and tags** — star documents, group them into named collections, tag them, and filter the library or run bulk favorite, collection, and trash actions.
+- **Version history** — manual checkpoints plus automatic snapshots (at most one every three minutes, 25 per document), with restore, delete, and purge controls. A snapshot is taken before restoring or exporting.
 - **Trash with recovery** — deleted documents rest in the trash for 30 days. Restore them, delete permanently, or empty the trash; expired items are purged automatically on startup.
-- **Local-first persistence** — Dexie/IndexedDB autosave every 500 ms, document thumbnails, restore-on-open, storage statistics, and reset controls.
+- **Local-first persistence** — Dexie/IndexedDB schema v3 with a soft migration, autosave every 500 ms, document thumbnails, restore-on-open, storage statistics, and reset controls.
 - **Onboarding and help** — an opt-in welcome tour, a searchable `/help` guide, contextual tips, and a quick-help dialog from the sidebar.
 - **A 404 that helps** — unknown routes render a styled recovery page with document search, recent documents, destination cards, and create/import shortcuts.
-- **Considered interface** — warm paper palette, forge-green accents, Inter/Newsreader/JetBrains Mono typography (self-hosted), light/dark/system themes, reduced-motion support, and desktop-first responsive layouts.
+- **Atelier interface** — graphite and porcelain chrome around a warm paper canvas, a modern forge-teal accent, Inter for the interface with JetBrains Mono for figures, real neutral dark mode, 150–220 ms motion, reduced-motion support, and desktop-first responsive layouts.
 - **Installable** — a web app manifest makes Paperforge installable as a standalone app.
 
 ## Requirements
@@ -93,7 +97,13 @@ npx playwright install chromium
 
 Create a blank document from the sidebar or dashboard, choose a preset (A4, A5, US Letter, A3, or custom millimetres) and orientation, then start adding elements. Every document is stored locally. The editor saves shortly after changes, and `Ctrl+S` forces an immediate save.
 
-Documents can be renamed, duplicated, searched, filtered, sorted, and moved to the trash from the dashboard. **Project file → Export** writes a portable `.paperforge.json` containing the document and its imported PDF assets; importing that file regenerates all IDs so it cannot overwrite an existing document.
+Documents can be renamed, duplicated, searched by title, tag, or collection, filtered, sorted, favorited, filed into collections, tagged, and moved to the trash from the dashboard. Select several to apply favorite, collection, or trash actions at once. **Project file → Export** writes a portable `.paperforge.json` containing the document and its imported PDF assets; importing that file regenerates all IDs so it cannot overwrite an existing document.
+
+### Organisation and versions
+
+The sidebar lists favorites and collections and shows local storage usage. Collections can be created, renamed, and deleted without touching their documents. Tags are edited in the document inspector and are searchable from the library.
+
+Open **Version history** from the editor menu to create a named checkpoint, inspect the timeline (date, reason, page count), restore, or delete a version. Automatic snapshots are throttled to one every three minutes and capped at 25 per document; older snapshots are pruned first, and storage statistics include their footprint.
 
 ### Importing PDFs
 
@@ -103,7 +113,9 @@ Imported pages are rendered with PDF.js for editing and copied into exports as v
 
 ### Editing
 
-Select an element and use the contextual properties panel for position, size, rotation, opacity, typography, colours, image fitting, table structure, layer order, page settings, and document metadata. Drag on the canvas to move; use the transformer handles to resize or rotate. Hold Shift while selecting for a multi-selection, then align or distribute from the properties panel.
+Select an element and use the floating selection toolbar for bold, italic, underline, alignment, size, colour, duplicate, lock, delete, and layer order. The Style tab of the inspector exposes position, size, rotation, opacity, typography, colours, image fitting, table structure, and layer order. The Document tab holds page setup, header and footer, collection, tags, and metadata. The left panel switches between page thumbnails and a real layers list: drag to reorder, rename, lock, hide, or multi-select.
+
+Drag on the canvas to move; use the transformer handles to resize or rotate. Hold Shift while selecting for a multi-selection, then align or distribute from the selection toolbar. Focus mode hides the surrounding panels, and page rules and snap guides can be toggled independently.
 
 Double-click text (or select it and press `Enter`) to edit inline. `Ctrl+Enter` commits; `Escape` cancels.
 
@@ -115,6 +127,7 @@ The export dialog supports:
 - **Original size** — each page keeps its imported or editor size. Imported PDF pages are copied as original vector pages, preserving their text and annotations.
 - **Place on preset size** — pages are fitted into A4, A5, Letter, or A3 with optional orientation and margin.
 - PDF metadata: title, author, subject, keywords, and creator.
+- **Document header and footer** with `{page}`, `{pages}`, `{title}`, and `{date}` tokens, adjustable margins, first-page suppression, alignment, size, and colour. The same layout is drawn in the canvas, thumbnails, and exported PDF.
 
 Additional delivery options:
 
@@ -139,6 +152,8 @@ The tool bench accepts PDFs up to 120 MB and PNG/JPEG images up to 25 MB each. O
 | Watermark | Text, colour, opacity, rotation, position, and page selection. |
 | Page numbers | Six positions, four formats, starting number, size, colour, and margin. |
 | Extract pages | Keeps selected pages in ascending order. |
+| Metadata | Reads and writes title, author, subject, and comma-separated keywords. |
+| N-up | Places 2, 4, 6, or 9 pages per sheet with page size, orientation, margin, and cut guides. |
 
 Invalid ranges are rejected before processing. Unsupported image formats (WebP, GIF, SVG, BMP, and so on) produce an explicit message instead of being silently skipped.
 
@@ -155,7 +170,7 @@ The template library contains eight fully editable documents built from real ele
 
 ### Settings
 
-Appearance (light, dark, system), default page size and orientation, grid, snap, autosave, reduce motion, browser-storage statistics, trash management, clear-library, and preference reset live in Settings. Preferences are kept separately from documents; clearing the library does not reset the interface.
+A section rail groups Appearance (light, dark, system), document defaults, editor grid and snap, autosave, reduced motion, a readable storage gauge with version and trash breakdowns, trash management, clear-library, and preference reset. Preferences are kept separately from documents; clearing the library does not reset the interface.
 
 ## Keyboard shortcuts
 
@@ -196,7 +211,7 @@ On macOS, use `⌘` wherever `Ctrl` is shown. The in-app reference at `/help` an
 ```text
 src/
   components/    App shell, shared UI, editor, PDF dialogs, help, onboarding
-  db/            Dexie schema, documents, assets, trash
+  db/            Dexie schema v3, documents, assets, collections, versions, trash
   hooks/         Shared React hooks
   lib/           Formatting, download, zip, shortcuts, tips, navigation
   pages/         Dashboard, Templates, Tools, Help, Settings, Editor, 404
@@ -204,13 +219,13 @@ src/
   store/         Zustand preferences, UI, editor, and document stores
   templates/     Eight document builders and instantiation
   types/         Document, page, element, and asset types
-  utils/         Geometry, page sizes, validation, colours, files
+  utils/         Geometry, page sizes, validation, colours, files, header/footer rendering
 e2e/             Playwright specs and PDF fixture helpers
 public/fonts/    Embedded Inter TTFs used by the export engine
-public/webfonts/ Self-hosted interface fonts (no CDN requests)
+public/webfonts/ Self-hosted Inter and JetBrains Mono files (no CDN requests)
 ```
 
-The app is a Vite + React 18 + TypeScript SPA. Routing uses React Router. State is split between a preferences store, an editor view store, a UI store, and the document store that owns undo history and autosave. Dexie stores documents and original PDF assets. PDF.js renders imported pages into a cache; pdf-lib performs all PDF writing and tool operations.
+The app is a Vite + React 18 + TypeScript SPA. Routing uses React Router with lazy-loaded routes and a shared suspense skeleton; the dashboard stays eager so the first paint is not blocked. State is split between a preferences store, an editor view store, a UI store, and the document store that owns undo history, autosave, and version snapshots. Dexie stores documents, original PDF assets, collections, and document versions. PDF.js renders imported pages into a cache; pdf-lib performs all PDF writing, header/footer drawing, and tool operations.
 
 See [docs/architecture.md](docs/architecture.md) for the data model, transform pipeline, persistence lifecycle, lazy rendering, and testing strategy.
 
@@ -222,6 +237,7 @@ Paperforge makes no network requests for document data. Fonts and workers are se
 
 - PDF files: 120 MB. Images: 25 MB each (PNG/JPEG in PDF tools; WebP/GIF/SVG are accepted for editor images but are normalised to PNG/JPEG before export).
 - A document holds up to 500 pages and up to 10,000 elements per page. Undo history is capped at 60 snapshots.
+- Version history keeps up to 25 snapshots per document, with automatic snapshots throttled to one every three minutes.
 - The trash keeps deleted documents for 30 days. Document assets are retained until the document is purged.
 - Imported PDF text is not freely editable; it remains part of the preserved source page. This is deliberate and prevents destructive reflow.
 - Very large page counts are lazy-mounted in the editor (a 900 px root margin) and only the first page is used for the document thumbnail.
@@ -230,9 +246,9 @@ Paperforge makes no network requests for document data. Fonts and workers are se
 
 ## Testing
 
-Unit tests cover affine geometry, page-range and page-order parsing, page sizes, validation schemas, all PDF tool operations (including a real PNG embed), template construction and ID regeneration, file validation, ZIP packaging, and the shortcut and tips registries.
+Unit tests cover affine geometry, page-range and page-order parsing, page sizes, validation schemas, header/footer token rendering, all PDF tool operations (including metadata round-trips, N-up sheet counts, and a real PNG embed), template construction and ID regeneration, file validation, ZIP packaging, and the shortcut and tips registries.
 
-Playwright covers blank-document creation, inline editing, vector PDF export, imported-PDF preservation, portable project export/re-import with assets, template creation, merge, split, invalid-range handling, image export, trash recovery, the help centre, and the welcome tour. Tests generate their fixtures at runtime with pdf-lib and verify downloaded PDFs with pdf-lib/PDF.js.
+Playwright covers blank-document creation, inline editing, vector PDF export with header/footer tokens, imported-PDF preservation, portable project export/re-import with assets, template creation, merge, split, metadata writing, N-up, invalid-range handling, image export, favorites and collections, manual version checkpoints, trash recovery, the help centre, the 404 recovery flow, and the welcome tour. Tests generate their fixtures at runtime with pdf-lib and verify downloaded PDFs with pdf-lib/PDF.js.
 
 ```bash
 npm test

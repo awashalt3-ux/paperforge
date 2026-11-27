@@ -3,8 +3,12 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   CornerDownLeft,
+  FileDown,
   FileText,
+  History,
+  Maximize2,
   Search,
+  Star,
   X,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -17,7 +21,15 @@ interface PaletteItem {
   id: string;
   label: string;
   hint?: string;
-  group: "Documents" | "Go to" | "PDF tools" | "Actions";
+  group:
+    | "Documents"
+    | "Recent"
+    | "Go to"
+    | "PDF tools"
+    | "Actions"
+    | "Favorites"
+    | "Editor"
+    | "Versions";
   icon: typeof FileText;
   run: () => void;
   keywords?: string;
@@ -29,6 +41,7 @@ export function CommandPalette() {
   const setCreateOpen = useUIStore((state) => state.setCreateDialogOpen);
   const setImportOpen = useUIStore((state) => state.setImportDialogOpen);
   const documents = useDocumentStore((state) => state.documents);
+  const activeDocument = useDocumentStore((state) => state.activeDocument);
   const initialize = useDocumentStore((state) => state.initialize);
   const navigate = useNavigate();
 
@@ -76,7 +89,7 @@ export function CommandPalette() {
     const actions: PaletteItem[] = [
       {
         id: "action-new",
-        label: "Create a new PDF",
+        label: "Create a new document",
         hint: "Blank document",
         group: "Actions",
         icon: FileText,
@@ -131,6 +144,77 @@ export function CommandPalette() {
       run: () => go(destination.to),
     }));
 
+    const editorActions: PaletteItem[] = activeDocument
+      ? [
+          {
+            id: "editor-export",
+            label: "Export the open document",
+            hint: activeDocument.title,
+            group: "Editor",
+            icon: FileDown,
+            keywords: "export pdf download save",
+            run: () => {
+              close();
+              window.setTimeout(
+                () =>
+                  window.dispatchEvent(
+                    new CustomEvent("paperforge:editor-action", { detail: "export" }),
+                  ),
+                80,
+              );
+            },
+          },
+          {
+            id: "editor-focus",
+            label: "Toggle focus mode",
+            hint: "Hide both side panels",
+            group: "Editor",
+            icon: Maximize2,
+            keywords: "focus zen fullscreen panels",
+            run: () => {
+              close();
+              window.setTimeout(
+                () =>
+                  window.dispatchEvent(
+                    new CustomEvent("paperforge:editor-action", { detail: "focus" }),
+                  ),
+                80,
+              );
+            },
+          },
+          {
+            id: "editor-versions",
+            label: "Open version history",
+            hint: "Restore an earlier local snapshot",
+            group: "Versions",
+            icon: History,
+            keywords: "history versions restore checkpoint undo",
+            run: () => {
+              close();
+              window.setTimeout(
+                () =>
+                  window.dispatchEvent(
+                    new CustomEvent("paperforge:editor-action", { detail: "versions" }),
+                  ),
+                80,
+              );
+            },
+          },
+        ]
+      : [];
+
+    const favoriteItems: PaletteItem[] = documents
+      .filter((document) => document.favorite)
+      .map((document) => ({
+        id: `favorite-${document.id}`,
+        label: document.title,
+        hint: `Favorite · ${document.pageCount} page${document.pageCount === 1 ? "" : "s"}`,
+        group: "Favorites" as const,
+        icon: Star,
+        keywords: `favorite starred ${document.title}`,
+        run: () => go(`/editor/${document.id}`),
+      }));
+
     const tools: PaletteItem[] = PDF_TOOL_LINKS.map((tool) => ({
       id: `tool-${tool.id}`,
       label: tool.label,
@@ -141,18 +225,36 @@ export function CommandPalette() {
       run: () => go(`/tools?tool=${tool.id}`),
     }));
 
-    const recentDocuments: PaletteItem[] = documents.slice(0, 8).map((document) => ({
-      id: `doc-${document.id}`,
+    const recentDocuments: PaletteItem[] = documents.slice(0, 5).map((document) => ({
+      id: `recent-${document.id}`,
       label: document.title,
       hint: `${document.pageCount} page${document.pageCount === 1 ? "" : "s"} · ${formatRelativeDate(document.updatedAt)}`,
-      group: "Documents",
+      group: "Recent",
       icon: FileText,
-      keywords: `document pdf ${document.title}`,
+      keywords: `recent document pdf ${document.title}`,
       run: () => go(`/editor/${document.id}`),
     }));
 
-    return [...actions, ...destinations, ...tools, ...recentDocuments];
-  }, [documents, navigate, setCreateOpen, setImportOpen, setOpen]);
+    const allDocuments: PaletteItem[] = documents.slice(0, 20).map((document) => ({
+      id: `document-${document.id}`,
+      label: document.title,
+      hint: `${document.pageCount} page${document.pageCount === 1 ? "" : "s"}${document.favorite ? " · Favorite" : ""}`,
+      group: "Documents",
+      icon: FileText,
+      keywords: `all documents document pdf ${document.title}`,
+      run: () => go(`/editor/${document.id}`),
+    }));
+
+    return [
+      ...actions,
+      ...editorActions,
+      ...favoriteItems,
+      ...recentDocuments,
+      ...allDocuments,
+      ...destinations,
+      ...tools,
+    ];
+  }, [activeDocument, documents, navigate, setCreateOpen, setImportOpen, setOpen]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -177,6 +279,11 @@ export function CommandPalette() {
   }, [activeIndex]);
 
   const onListKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      return;
+    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((index) => (filtered.length === 0 ? 0 : (index + 1) % filtered.length));

@@ -92,6 +92,22 @@ export const paperPageSchema = z.object({
   source: pageSourceSchema.optional(),
 });
 
+export const headerFooterSlotSchema = z.object({
+  enabled: z.boolean(),
+  text: z.string().max(300),
+  align: z.enum(["left", "center", "right"]),
+});
+
+export const headerFooterSchema = z.object({
+  enabled: z.boolean(),
+  margin: finiteNumber.min(8).max(200),
+  fontSize: finiteNumber.min(5).max(24),
+  color: hexColor,
+  showOnFirstPage: z.boolean(),
+  header: headerFooterSlotSchema,
+  footer: headerFooterSlotSchema,
+});
+
 export const pdfMetadataSchema = z.object({
   title: z.string(),
   author: z.string(),
@@ -109,6 +125,10 @@ export const paperDocumentSchema = z.object({
   thumbnail: z.string().optional(),
   templateId: z.string().optional(),
   deletedAt: finiteNumber.optional(),
+  favorite: z.boolean().optional(),
+  collectionId: z.string().nullable().optional(),
+  tags: z.array(z.string().max(64)).max(50).optional(),
+  headerFooter: headerFooterSchema.optional(),
   metadata: pdfMetadataSchema,
 });
 

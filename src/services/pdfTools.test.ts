@@ -8,13 +8,16 @@ import {
   getPdfInfo,
   imagesToPdf,
   mergePdfs,
+  nupPdf,
   parsePageOrder,
   parsePageRanges,
+  readPdfMetadata,
   removePdfPages,
   reorderPdfPages,
   rotatePdf,
   splitPdf,
   toolResultBlob,
+  updatePdfMetadata,
   wordSafeFilename,
   type ImageInputFile,
 } from "./pdfTools";
@@ -163,6 +166,38 @@ describe("PDF tool operations", () => {
     });
     expect(numbered.pageCount).toBe(3);
     expect((await load(numbered.bytes)).getPages()[0].getRotation().angle).toBe(0);
+  });
+
+  it("writes and reads document metadata", async () => {
+    const bytes = await makePdf(1);
+    const updated = await updatePdfMetadata(bytes, {
+      title: "Quarterly report",
+      author: "Studio",
+      subject: "Finance",
+      keywords: ["finance", "q2"],
+    });
+    const metadata = await readPdfMetadata(toArrayBuffer(updated.bytes));
+    expect(metadata.title).toBe("Quarterly report");
+    expect(metadata.author).toBe("Studio");
+    expect(metadata.subject).toBe("Finance");
+    expect(metadata.keywords).toEqual(["finance", "q2"]);
+    expect(metadata.pageCount).toBe(1);
+  });
+
+  it("imposes pages onto N-up sheets", async () => {
+    const source = await makePdf(9);
+    const result = await nupPdf(source, {
+      perSheet: 4,
+      preset: "a4",
+      orientation: "portrait",
+      margin: 18,
+      border: true,
+      borderColor: "#d7dbd8",
+    });
+    expect(result.pageCount).toBe(3);
+    const pages = (await load(result.bytes)).getPages();
+    expect(pages[0].getWidth()).toBeCloseTo(595.28, 2);
+    expect(pages[0].getHeight()).toBeCloseTo(841.89, 2);
   });
 
   it("converts a PNG to a matching page and rejects unsupported images", async () => {

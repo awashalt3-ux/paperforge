@@ -19,6 +19,7 @@ import {
 } from "pdf-lib";
 import * as fontkitNamespace from "@pdf-lib/fontkit";
 import type {
+  DocumentHeaderFooter,
   ImageElement,
   PaperDocument,
   PaperElement,
@@ -30,6 +31,11 @@ import type {
   TextElement,
 } from "@/types/document";
 import { hexToRgb } from "@/utils/color";
+import {
+  headerFooterX,
+  visibleHeaderFooterLines,
+  type HeaderFooterContext,
+} from "@/utils/headerFooter";
 import {
   elementLocalToVisual,
   getVisualPageGeometry,
@@ -733,6 +739,32 @@ async function drawElement(
   }
 }
 
+async function drawHeaderFooter(
+  page: PDFPage,
+  settings: DocumentHeaderFooter | undefined,
+  context: HeaderFooterContext,
+  resolver: FontResolver,
+): Promise<void> {
+  const lines = visibleHeaderFooterLines(settings, context);
+  if (lines.length === 0 || !settings) return;
+  const font = await resolver.resolve({ family: "Inter", weight: 400, italic: false });
+  const size = page.getSize();
+  const margin = settings.margin;
+  for (const line of lines) {
+    const width = font.widthOfTextAtSize(line.text, line.fontSize);
+    const x = headerFooterX(line.align, size.width, margin, width);
+    const y = line.y < 0 ? margin : size.height - margin - line.fontSize;
+    const color = hexToRgb(line.color);
+    page.drawText(line.text, {
+      x,
+      y,
+      size: line.fontSize,
+      font,
+      color: rgb(color.r, color.g, color.b),
+    });
+  }
+}
+
 async function loadSourceDocument(asset: StoredPdfAsset): Promise<PDFDocument> {
   const cached = assetDocumentCache.get(asset.id);
   if (cached) return cached;
@@ -928,6 +960,16 @@ export async function exportDocumentToPdf(
           images,
         );
       }
+      await drawHeaderFooter(
+        outputPage,
+        document.headerFooter,
+        {
+          document,
+          pageIndex: order,
+          pageCount: indices.length,
+        },
+        resolver,
+      );
       continue;
     }
 
@@ -994,6 +1036,16 @@ export async function exportDocumentToPdf(
         images,
       );
     }
+    await drawHeaderFooter(
+      outputPage,
+      document.headerFooter,
+      {
+        document,
+        pageIndex: order,
+        pageCount: indices.length,
+      },
+      resolver,
+    );
   }
 
   onProgress?.({

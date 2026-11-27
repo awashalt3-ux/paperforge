@@ -6,6 +6,7 @@ import {
   MoreHorizontal,
   Pencil,
   RotateCcw,
+  Star,
   Trash2,
   XCircle,
 } from "lucide-react";
@@ -33,6 +34,9 @@ interface DocumentCardProps {
   onRestore?: (document: DocumentSummary) => void;
   onDestroy?: (document: DocumentSummary) => void;
   trashed?: boolean;
+  selected?: boolean;
+  selectionMode?: boolean;
+  onToggleSelect?: (document: DocumentSummary) => void;
 }
 
 function DocumentMenu({
@@ -145,32 +149,66 @@ export function DocumentCard({
   onRestore,
   onDestroy,
   trashed = false,
+  selected = false,
+  selectionMode = false,
+  onToggleSelect,
 }: DocumentCardProps) {
   const navigate = useNavigate();
+  const setFavorite = useDocumentStore((state) => state.setFavorite);
   const open = () => {
     if (trashed) return;
+    if (selectionMode) {
+      onToggleSelect?.(document);
+      return;
+    }
     navigate(`/editor/${document.id}`);
+  };
+  const toggleFavorite = async () => {
+    try {
+      await setFavorite(document.id, !document.favorite);
+    } catch {
+      toast.error("The favorite could not be saved.");
+    }
   };
 
   if (view === "list") {
     return (
       <div
         className={cn(
-          "group flex items-center gap-4 rounded-xl border border-transparent bg-card/60 px-3 py-2.5 transition-colors hover:border-border/70 hover:bg-card",
+          "group flex items-center gap-4 rounded-xl border bg-card/60 px-3 py-2.5 transition-colors hover:border-border/70 hover:bg-card",
           trashed ? "cursor-default opacity-90" : "cursor-pointer",
+          selected ? "border-primary/40 ring-1 ring-primary/20" : "border-transparent",
         )}
         onClick={open}
         role={trashed ? undefined : "button"}
+        aria-label={trashed ? undefined : `Open ${document.title}`}
         tabIndex={trashed ? undefined : 0}
         onKeyDown={(event) => {
           if (!trashed && event.key === "Enter") open();
         }}
       >
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleSelect?.(document);
+          }}
+          className={cn(
+            "grid size-4 shrink-0 place-items-center rounded border",
+            selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
+            !selectionMode && "opacity-0 group-hover:opacity-100",
+          )}
+          aria-label={selected ? "Deselect document" : "Select document"}
+          aria-pressed={selected}
+        >
+          {selected && <span className="text-[9px] leading-none">✓</span>}
+        </button>
         <div className="flex h-14 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted/55">
           <DocumentThumbnail summary={document} maxWidth={38} maxHeight={50} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
+            {document.favorite && <Star className="size-3 shrink-0 fill-amber-400 text-amber-400" />}
             <p className="truncate text-[12.5px] font-medium">{document.title}</p>
             {document.templateId && (
               <Badge variant="slate" className="hidden shrink-0 sm:inline-flex">
@@ -188,6 +226,21 @@ export function DocumentCard({
           </p>
         </div>
         <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+          {!trashed && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              onClick={(event) => {
+                event.stopPropagation();
+                void toggleFavorite();
+              }}
+              aria-label={document.favorite ? "Remove from favorites" : "Add to favorites"}
+            >
+              <Star
+                className={cn("size-3.5", document.favorite && "fill-amber-400 text-amber-400")}
+              />
+            </Button>
+          )}
           {trashed ? (
             <Button
               variant="ghost"
@@ -224,7 +277,7 @@ export function DocumentCard({
           />
         </div>
         <span className="w-24 text-right text-[10.5px] text-muted-foreground/80">
-          {new Date(document.updatedAt).toLocaleDateString(undefined, {
+          {new Date(document.updatedAt).toLocaleDateString("en-GB", {
             month: "short",
             day: "numeric",
           })}
@@ -235,14 +288,16 @@ export function DocumentCard({
 
   return (
     <div
-      className={cn(
-        "group relative flex flex-col overflow-hidden rounded-xl border bg-card transition-all duration-200",
-        trashed
-          ? "cursor-default border-border/60 opacity-85"
-          : "cursor-pointer border-border/70 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-lift",
-      )}
-      onClick={open}
+              className={cn(
+          "group relative flex flex-col overflow-hidden rounded-xl border bg-card transition-all duration-200",
+          trashed
+            ? "cursor-default border-border/60 opacity-85"
+            : "cursor-pointer border-border/70 hover:border-foreground/20 hover:shadow-lift",
+          selected && "border-primary/50 ring-1 ring-primary/25",
+        )}
+        onClick={open}
       role={trashed ? undefined : "button"}
+      aria-label={trashed ? undefined : `Open ${document.title}`}
       tabIndex={trashed ? undefined : 0}
       onKeyDown={(event) => {
         if (!trashed && event.key === "Enter") open();
@@ -253,7 +308,7 @@ export function DocumentCard({
         <div className="relative transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.015]">
           <DocumentThumbnail summary={document} maxWidth={162} maxHeight={166} />
         </div>
-        <div className="absolute left-3 top-3 flex items-center gap-1.5">
+        <div className="absolute left-9 top-3 flex items-center gap-1.5">
           <span className="rounded-md border border-border/70 bg-card/85 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-muted-foreground shadow-sm backdrop-blur">
             {document.pageCount} {document.pageCount === 1 ? "page" : "pages"}
           </span>
@@ -268,6 +323,41 @@ export function DocumentCard({
             </span>
           )}
         </div>
+        {!trashed && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={(event) => {
+              event.stopPropagation();
+              void toggleFavorite();
+            }}
+            className={cn(
+              "absolute right-10 top-2 z-10 size-6 rounded-md border border-border/70 bg-card/85 backdrop-blur",
+              document.favorite
+                ? "text-amber-500 opacity-100"
+                : "text-muted-foreground opacity-0 group-hover:opacity-100",
+            )}
+            aria-label={document.favorite ? "Remove from favorites" : "Add to favorites"}
+          >
+            <Star className={cn("size-3.5", document.favorite && "fill-amber-400")} />
+          </Button>
+        )}
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleSelect?.(document);
+          }}
+          className={cn(
+            "absolute left-2 top-2 z-10 grid size-5 place-items-center rounded border bg-card/90 text-[10px] shadow-sm backdrop-blur transition-opacity",
+            selected ? "border-primary bg-primary text-primary-foreground" : "border-border",
+            !selectionMode && !selected && "opacity-0 group-hover:opacity-100",
+          )}
+          aria-label={selected ? "Deselect document" : "Select document"}
+          aria-pressed={selected}
+        >
+          {selected ? "✓" : ""}
+        </button>
         <div className="absolute right-2 top-2 opacity-0 transition-opacity group-hover:opacity-100">
           <div className="rounded-md border border-border/70 bg-card/85 shadow-sm backdrop-blur">
             <DocumentMenu
@@ -280,7 +370,6 @@ export function DocumentCard({
             />
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/[0.035] to-transparent dark:from-black/20" />
       </div>
       <div className="flex items-start gap-3 p-3.5">
         <div className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-muted/70 text-muted-foreground">
@@ -290,6 +379,18 @@ export function DocumentCard({
           <p className="truncate text-[12.5px] font-medium leading-snug tracking-[-0.01em]">
             {document.title}
           </p>
+          {document.tags && document.tags.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {document.tags.slice(0, 2).map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded bg-muted/60 px-1 py-0.5 text-[8.5px] text-muted-foreground"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
           <p className="mt-1 text-[10.5px] text-muted-foreground">
             {trashed && document.deletedAt
               ? `Deleted ${formatRelativeDate(document.deletedAt).toLowerCase()} · ${trashDaysRemaining(document.deletedAt)}d left`
