@@ -34,6 +34,7 @@ import { usePreferencesStore } from "@/store/preferencesStore";
 import { usePdfPageImage } from "@/hooks/usePdfPageImage";
 import { cssFontFamily } from "@/utils/elementDefaults";
 import { visibleHeaderFooterLines } from "@/utils/headerFooter";
+import { textOverflow } from "@/utils/textOverflow";
 import { cn, round } from "@/lib/utils";
 
 interface EditorCanvasProps {
@@ -159,6 +160,7 @@ function TextNode({ element }: { element: TextElement }) {
   const background = isTransparent(element.backgroundColor)
     ? undefined
     : element.backgroundColor;
+  const overflowing = textOverflow(element) > 0.5;
   return (
     <>
       {background && (
@@ -190,6 +192,40 @@ function TextNode({ element }: { element: TextElement }) {
         listening={false}
         perfectDrawEnabled={false}
       />
+      {/* The frame clips; say so instead of silently hiding the rest. */}
+      {overflowing && (
+        <Group
+          x={Math.max(0, element.width - 15)}
+          y={Math.max(0, element.height - 15)}
+          listening={false}
+          name="overflow-badge"
+        >
+          <Rect
+            width={13}
+            height={13}
+            cornerRadius={3}
+            fill="#f0b429"
+            stroke="#ffffff"
+            strokeWidth={1}
+            shadowColor="#000000"
+            shadowOpacity={0.18}
+            shadowBlur={2}
+          />
+          <Text
+            width={13}
+            height={13}
+            text="!"
+            fontFamily="Inter"
+            fontSize={9}
+            fontStyle="700"
+            fill="#3d2c00"
+            align="center"
+            verticalAlign="middle"
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        </Group>
+      )}
     </>
   );
 }
@@ -1073,6 +1109,9 @@ function PageStage({
       if (!stage || !overlay) return;
       if (page.source && !sourceImage) return;
       overlay.hide();
+      // Overflow markers are authoring aids; keep them out of the thumbnail.
+      const badges = stage.find(".overflow-badge");
+      badges.forEach((node) => node.hide());
       stage.draw();
       try {
         const pixelRatio = Math.max(0.02, 240 / Math.max(1, page.width * zoom));
@@ -1084,6 +1123,7 @@ function PageStage({
       } catch {
         // Thumbnails are a convenience; editing must continue if capture fails.
       } finally {
+        badges.forEach((node) => node.show());
         overlay.show();
         stage.draw();
       }

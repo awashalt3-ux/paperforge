@@ -206,3 +206,21 @@ export interface ProjectFile {
   document: PaperDocument;
   assets: ProjectAsset[];
 }
+
+/** One document plus the PDF assets it references, as stored in a library backup. */
+export interface LibraryDocumentEntry {
+  document: PaperDocument;
+  assets: ProjectAsset[];
+}
+
+/**
+ * A whole-workspace backup: every active document, its assets, and the
+ * collections that file them. Trashed documents are left out deliberately.
+ */
+export interface LibraryFile {
+  format: "paperforge-library";
+  version: 1;
+  exportedAt: number;
+  collections: DocumentCollection[];
+  documents: LibraryDocumentEntry[];
+}

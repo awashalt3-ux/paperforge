@@ -217,14 +217,19 @@ export function DocumentSettings({ document }: { document: PaperDocument }) {
             </div>
           </div>
 
-          <label className="flex items-center justify-between gap-3 rounded-md border border-border bg-sunken/40 px-2.5 py-2">
-            <span className="text-[10.5px] text-muted-foreground">Show on the first page</span>
+          <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-sunken/40 px-2.5 py-2">
+            <label
+              htmlFor="header-footer-first-page"
+              className="text-[10.5px] text-muted-foreground"
+            >
+              Show on the first page
+            </label>
             <Switch
+              id="header-footer-first-page"
               checked={settings.showOnFirstPage}
               onCheckedChange={(showOnFirstPage) => update({ showOnFirstPage })}
-              aria-label="Show on the first page"
             />
-          </label>
+          </div>
 
           {(["header", "footer"] as const).map((slot) => (
             <div key={slot} className="space-y-1.5 rounded-md border border-border bg-sunken/30 p-2.5">

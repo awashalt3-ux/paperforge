@@ -124,6 +124,9 @@ function sanitizeForStandardFont(text: string): string {
     .replace(/[\u2013\u2014]/g, "-")
     .replace(/\u2026/g, "...")
     .replace(/\u00a0/g, " ")
+    // WinAnsi keeps tab, newline, and carriage return; everything else outside
+    // printable Latin-1 cannot be encoded by a standard PDF font.
+    // eslint-disable-next-line no-control-regex
     .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, "?");
 }
 

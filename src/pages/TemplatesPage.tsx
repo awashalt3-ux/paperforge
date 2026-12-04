@@ -88,7 +88,7 @@ export function TemplatesPage() {
     });
   }, [category, query]);
 
-  const useTemplate = async (template: TemplateDefinition) => {
+  const createFromTemplate = async (template: TemplateDefinition) => {
     setCreatingId(template.id);
     try {
       const document = instantiateTemplate(template.id);
@@ -214,7 +214,7 @@ export function TemplatesPage() {
                         <Button
                           size="xs"
                           className="flex-1"
-                          onClick={() => void useTemplate(template)}
+                          onClick={() => void createFromTemplate(template)}
                           disabled={creatingId !== null}
                         >
                           {creatingId === template.id ? (
@@ -323,7 +323,7 @@ export function TemplatesPage() {
                     onClick={() => {
                       const target = preview;
                       setPreview(null);
-                      void useTemplate(target);
+                      void createFromTemplate(target);
                     }}
                   >
                     {creatingId === preview.id ? (

@@ -5,6 +5,28 @@ All notable changes to Paperforge are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Library backup and restore.** Settings → Backup & restore writes every active document, its PDF
+  assets, and your collections into one `.paperforge-library.json`, and restores that file into an
+  empty or existing workspace. Restores use fresh IDs and de-duplicate titles, so repeating one adds
+  copies instead of overwriting work. Trashed documents are not included.
+- **Text overflow feedback.** When a text box is shorter than its content, the canvas marks the
+  frame with an amber badge and the inspector reports the hidden height with a **Grow box to fit**
+  action. Measurement uses the same Konva layout as the canvas, so the warning matches the page and
+  the exported PDF, which both clip at the frame.
+- **Lint.** `npm run lint` runs ESLint with the classic React hook rules, `jsx-a11y`, and
+  `typescript-eslint`; CI runs it before the build.
+- **Store and project tests.** Vitest now covers autosave, undo coalescing, and the project/library
+  import pipeline through a fake IndexedDB.
+
+### Changed
+
+- Project imports now de-duplicate titles against the whole workspace ("Invoice (2)") instead of
+  checking a document id that had already been regenerated, which never matched.
+- Form labels in the text inspector and header/footer settings are associated with their controls.
+- Template creation helpers are no longer named `useTemplate`, which misled the hook rules.
+
 ### Planned
 
 - Crop pages in bulk.

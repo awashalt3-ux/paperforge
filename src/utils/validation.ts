@@ -150,6 +150,32 @@ export const projectFileSchema = z.object({
 
 export type ValidatedProjectFile = z.infer<typeof projectFileSchema>;
 
+export const collectionSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).max(60),
+  color: hexColor,
+  createdAt: finiteNumber,
+  updatedAt: finiteNumber,
+});
+
+export const libraryFileSchema = z.object({
+  format: z.literal("paperforge-library"),
+  version: z.literal(1),
+  exportedAt: finiteNumber,
+  collections: z.array(collectionSchema).max(200),
+  documents: z
+    .array(
+      z.object({
+        document: paperDocumentSchema,
+        assets: z.array(projectAssetSchema),
+      }),
+    )
+    .min(1)
+    .max(1000),
+});
+
+export type ValidatedLibraryFile = z.infer<typeof libraryFileSchema>;
+
 export function formatValidationError(error: z.ZodError): string {
   const first = error.errors[0];
   if (!first) return "The project data is not valid.";

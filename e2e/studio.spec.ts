@@ -3,6 +3,38 @@ import { expect, test } from "@playwright/test";
 import { extractPdfText, readDownloadedPdf } from "./helpers";
 
 test.describe("editor interactions", () => {
+  test("flags text that overflows its frame and grows the box to fit", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("complementary")
+      .getByRole("button", { name: "New document" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Document name").fill("Overflow check");
+    await dialog.getByRole("button", { name: /Create document/ }).click();
+    await expect(page).toHaveURL(/\/editor\/doc_/);
+
+    await page.getByRole("button", { name: "Add text", exact: true }).click();
+    const inspector = page.getByRole("complementary", { name: "Element properties" });
+    const notice = inspector.getByRole("status");
+    await expect(notice).toHaveCount(0);
+
+    await inspector
+      .getByLabel("Content")
+      .fill("Paperforge clips text at the frame. ".repeat(12));
+
+    await expect(notice).toContainText(/cut off below the box/i);
+    const heightField = page.locator('input[aria-label="H"]').first();
+    const beforeHeight = Number(await heightField.inputValue());
+
+    await inspector.getByRole("button", { name: "Grow box to fit" }).click();
+
+    await expect(notice).toHaveCount(0);
+    await expect
+      .poll(async () => Number(await heightField.inputValue()))
+      .toBeGreaterThan(beforeHeight);
+  });
+
   test("dragging an element updates its position and is undoable", async ({ page }) => {
     await page.goto("/");
     await page

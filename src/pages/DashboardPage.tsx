@@ -128,7 +128,7 @@ function TemplateStrip() {
   const createFromDocument = useDocumentStore((state) => state.createFromDocument);
   const [creatingId, setCreatingId] = useState<string | null>(null);
 
-  const useTemplate = async (templateId: string) => {
+  const createFromTemplate = async (templateId: string) => {
     setCreatingId(templateId);
     try {
       const document = instantiateTemplate(templateId);
@@ -184,7 +184,7 @@ function TemplateStrip() {
                   size="xs"
                   variant="soft"
                   disabled={creatingId !== null}
-                  onClick={() => void useTemplate(template.id)}
+                  onClick={() => void createFromTemplate(template.id)}
                 >
                   {creatingId === template.id ? (
                     <Loader2 className="size-3.5 animate-spin" />

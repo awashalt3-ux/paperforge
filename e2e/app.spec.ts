@@ -184,8 +184,9 @@ test.describe("document lifecycle", () => {
     await page.goto("/");
     await page.locator('input[type="file"][accept*=".json"]').setInputFiles(projectPath!);
     await expect(page).toHaveURL(/\/editor\/doc_[a-z0-9-]+/i);
+    // The original still exists, so the import lands as "project-source (2)".
     await expect(page.getByRole("textbox", { name: "Document title" })).toHaveValue(
-      /^project-source( \(imported\))?$/,
+      /^project-source( \(\d+\))?$/,
     );
     await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     await expect(page.getByText("Page 1 of 2", { exact: true })).toBeVisible();

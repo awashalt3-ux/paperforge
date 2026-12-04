@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   AlignCenter,
   AlignHorizontalSpaceAround,
   AlignLeft,
@@ -67,6 +68,7 @@ import {
 import { rotatePageData } from "@/utils/documentFactory";
 import { getPresetLabel, ptToMm } from "@/utils/pageSizes";
 import { prepareImageFile } from "@/utils/files";
+import { measureTextHeight, textOverflow } from "@/utils/textOverflow";
 import { cn, clamp, round } from "@/lib/utils";
 
 function formatNumber(value: number): string {
@@ -809,6 +811,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
                 {single.type === "text" && (
                   <TextProperties
                     element={single}
+                    maxHeight={Math.max(24, page.height - single.y)}
                     onChange={(value, key) =>
                       patch(single.id, value, key ? `text-${key}-${single.id}` : undefined)
                     }
@@ -1042,17 +1045,27 @@ export function PropertiesPanel({ className }: { className?: string }) {
 
 function TextProperties({
   element,
+  maxHeight,
   onChange,
 }: {
   element: TextElement;
+  /** Room between the element and the bottom of the page, in points. */
+  maxHeight: number;
   onChange: (value: Partial<TextElement>, key?: string) => void;
 }) {
+  const overflow = textOverflow(element);
+  const fittedHeight = Math.min(maxHeight, Math.ceil(measureTextHeight(element) + 0.5));
+  const canGrow = fittedHeight > element.height + 0.5;
+
   return (
     <PanelSection title="Typography">
       <div className="space-y-2.5">
         <div className="space-y-1">
-          <Label className="text-[10px] text-muted-foreground">Content</Label>
+          <Label htmlFor="text-content" className="text-[10px] text-muted-foreground">
+            Content
+          </Label>
           <textarea
+            id="text-content"
             value={element.text}
             disabled={element.locked}
             onChange={(event) => onChange({ text: event.target.value }, "content")}
@@ -1060,6 +1073,31 @@ function TextProperties({
             className="w-full resize-y rounded-md border border-input bg-card px-2 py-1.5 text-[11.5px] leading-relaxed outline-none focus:ring-2 focus:ring-ring/25 disabled:opacity-55"
           />
         </div>
+        {overflow > 0.5 && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/[0.07] px-2 py-1.5"
+          >
+            <AlertTriangle className="mt-px size-3 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] leading-relaxed text-amber-800 dark:text-amber-300">
+                {round(overflow, 1)} pt of this text is cut off below the box. The canvas and the
+                exported PDF both clip at the frame.
+              </p>
+              {canGrow && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={element.locked}
+                  className="mt-1 h-6 px-1.5 text-[10px] text-amber-800 hover:bg-amber-500/10 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200"
+                  onClick={() => onChange({ height: fittedHeight }, "fit-height")}
+                >
+                  Grow box to fit
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
         <div className="grid grid-cols-[1fr_70px] gap-1.5">
           <Select
             value={element.fontFamily}

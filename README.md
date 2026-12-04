@@ -32,6 +32,7 @@ A local-first, open-source PDF studio for designing, editing, and processing doc
 - **Export images** — render any page to PNG or JPEG at 72–288 dpi, with optional ZIP bundling.
 - **Print** — send the rendered document to the system print dialog with `Ctrl+P`.
 - **Project files** — portable `.paperforge.json` backups that include imported PDF assets.
+- **Library backup** — one `.paperforge-library.json` file with every active document, its PDF assets, and your collections; restore it into an empty or existing workspace.
 
 ### Templates and tools
 
@@ -44,7 +45,7 @@ A local-first, open-source PDF studio for designing, editing, and processing doc
 - **Favorites, collections and tags** — star documents, group them into named collections, tag them, and filter the library or run bulk favorite, collection, and trash actions.
 - **Version history** — manual checkpoints plus automatic snapshots (at most one every three minutes, 25 per document), with restore, delete, and purge controls. A snapshot is taken before restoring or exporting.
 - **Trash with recovery** — deleted documents rest in the trash for 30 days. Restore them, delete permanently, or empty the trash; expired items are purged automatically on startup.
-- **Local-first persistence** — Dexie/IndexedDB schema v3 with a soft migration, autosave every 500 ms, document thumbnails, restore-on-open, storage statistics, and reset controls.
+- **Local-first persistence** — Dexie/IndexedDB schema v3 with a soft migration, autosave every 500 ms, document thumbnails, restore-on-open, storage statistics, and reset controls. **Library backup and restore** writes all active documents, assets, and collections to a single file and brings them back under fresh IDs.
 - **Onboarding and help** — an opt-in welcome tour, a searchable `/help` guide, contextual tips, and a quick-help dialog from the sidebar.
 - **A 404 that helps** — unknown routes render a styled recovery page with document search, recent documents, destination cards, and create/import shortcuts.
 - **Atelier interface** — graphite and porcelain chrome around a warm paper canvas, a modern forge-teal accent, Inter for the interface with JetBrains Mono for figures, real neutral dark mode, 150–220 ms motion, reduced-motion support, and desktop-first responsive layouts.
@@ -80,6 +81,7 @@ npm run preview
 | `npm run build` | Type-check and build the production bundle. |
 | `npm run preview` | Serve the production build locally. |
 | `npm run typecheck` | Run strict TypeScript checks only. |
+| `npm run lint` | Run ESLint over the app, tests, and configuration. |
 | `npm test` | Run Vitest unit tests. |
 | `npm run test:watch` | Run Vitest in watch mode. |
 | `npm run test:e2e` | Run Playwright end-to-end tests. |
@@ -117,7 +119,7 @@ Select an element and use the floating selection toolbar for bold, italic, under
 
 Drag on the canvas to move; use the transformer handles to resize or rotate. Hold Shift while selecting for a multi-selection, then align or distribute from the selection toolbar. Focus mode hides the surrounding panels, and page rules and snap guides can be toggled independently.
 
-Double-click text (or select it and press `Enter`) to edit inline. `Ctrl+Enter` commits; `Escape` cancels.
+Double-click text (or select it and press `Enter`) to edit inline. `Ctrl+Enter` commits; `Escape` cancels. Text is clipped at its frame in the editor and in the exported PDF, so a box that is too short hides the rest of the paragraph: an amber marker appears at the frame's bottom-right corner, and the inspector offers **Grow box to fit**.
 
 ### Exporting
 
@@ -170,7 +172,7 @@ The template library contains eight fully editable documents built from real ele
 
 ### Settings
 
-A section rail groups Appearance (light, dark, system), document defaults, editor grid and snap, autosave, reduced motion, a readable storage gauge with version and trash breakdowns, trash management, clear-library, and preference reset. Preferences are kept separately from documents; clearing the library does not reset the interface.
+A section rail groups Appearance (light, dark, system), document defaults, editor grid and snap, autosave, reduced motion, a readable storage gauge with version and trash breakdowns, trash management, clear-library, and preference reset. **Backup & restore** exports the whole library to one file and restores it. Preferences are kept separately from documents; clearing the library does not reset the interface.
 
 ## Keyboard shortcuts
 
@@ -236,6 +238,7 @@ Paperforge makes no network requests for document data. Fonts and workers are se
 ## Limits and known behaviour
 
 - PDF files: 120 MB. Images: 25 MB each (PNG/JPEG in PDF tools; WebP/GIF/SVG are accepted for editor images but are normalised to PNG/JPEG before export).
+- Project files import up to 300 MB; a library backup imports up to 250 MB, because both formats carry PDF assets as base64.
 - A document holds up to 500 pages and up to 10,000 elements per page. Undo history is capped at 60 snapshots.
 - Version history keeps up to 25 snapshots per document, with automatic snapshots throttled to one every three minutes.
 - The trash keeps deleted documents for 30 days. Document assets are retained until the document is purged.
@@ -246,9 +249,9 @@ Paperforge makes no network requests for document data. Fonts and workers are se
 
 ## Testing
 
-Unit tests cover affine geometry, page-range and page-order parsing, page sizes, validation schemas, header/footer token rendering, all PDF tool operations (including metadata round-trips, N-up sheet counts, and a real PNG embed), template construction and ID regeneration, file validation, ZIP packaging, and the shortcut and tips registries.
+Unit tests cover affine geometry, page-range and page-order parsing, page sizes, validation schemas, header/footer token rendering, all PDF tool operations (including metadata round-trips, N-up sheet counts, and a real PNG embed), template construction and ID regeneration, file validation, ZIP packaging, the shortcut and tips registries, the document store's autosave and undo coalescing, and the project and library import pipelines.
 
-Playwright covers blank-document creation, inline editing, vector PDF export with header/footer tokens, imported-PDF preservation, portable project export/re-import with assets, template creation, merge, split, metadata writing, N-up, invalid-range handling, image export, favorites and collections, manual version checkpoints, trash recovery, the help centre, the 404 recovery flow, and the welcome tour. Tests generate their fixtures at runtime with pdf-lib and verify downloaded PDFs with pdf-lib/PDF.js.
+Playwright covers blank-document creation, inline editing, vector PDF export with header/footer tokens, imported-PDF preservation, portable project export/re-import with assets, library backup and restore, text-overflow feedback, template creation, merge, split, metadata writing, N-up, invalid-range handling, image export, favorites and collections, manual version checkpoints, trash recovery, the help centre, the 404 recovery flow, and the welcome tour. Tests generate their fixtures at runtime with pdf-lib and verify downloaded PDFs with pdf-lib/PDF.js.
 
 ```bash
 npm test

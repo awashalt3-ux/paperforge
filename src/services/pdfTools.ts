@@ -467,6 +467,9 @@ function convertCommonUnicode(text: string): string {
     .replace(/[\u2013\u2014]/g, "-")
     .replace(/\u2026/g, "...")
     .replace(/\u00a0/g, " ")
+    // Same WinAnsi rule as the export writer: keep tab, newline, and carriage
+    // return, replace anything a standard PDF font cannot encode.
+    // eslint-disable-next-line no-control-regex
     .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, "?");
 }
 

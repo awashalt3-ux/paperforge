@@ -16,6 +16,7 @@ Before opening a pull request, run the full check suite:
 
 ```bash
 npm run typecheck
+npm run lint
 npm test
 npm run build
 npx playwright install chromium   # once
@@ -56,7 +57,13 @@ testing strategy. Read it before changing export or geometry code.
 - **Respect the limits.** 120 MB per PDF, 25 MB per image, 500 pages per document, 10,000 elements
   per page, 60 undo snapshots.
 - **Accessibility is not optional.** Every icon-only control needs an `aria-label`; dialogs need a
-  title and description; colour is never the only signal.
+  title and description; form labels must be associated with their control; colour is never the only
+  signal. `eslint-plugin-jsx-a11y` enforces the machine-checkable part of this in `npm run lint`.
+- **Say when text is clipped.** Text is clipped at its frame by design. New text surfaces must use
+  `measureTextHeight` from `src/utils/textOverflow.ts` (Konva's own layout) so the overflow marker
+  and the inspector's "Grow box to fit" action agree with what the canvas draws.
+- **Backups never overwrite.** Imported project files and library backups always write under fresh
+  IDs and de-duplicate titles ("Invoice (2)"), so a restore can be repeated safely.
 - **Practice restraint in the UI.** The palette is warm paper and forge green. Reach for the
   existing components (`Button`, `PanelSection`, `TipCard`, `EmptyState` patterns) before adding
   new ones.

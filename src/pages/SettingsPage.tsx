@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Check,
   Compass,
   Database,
+  Download,
   HardDrive,
   Loader2,
   Monitor,
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   Sun,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
@@ -34,6 +36,7 @@ import {
   type ThemeMode,
 } from "@/store/preferencesStore";
 import { clearAllData, db } from "@/db/database";
+import { exportLibraryFile, importLibraryFile } from "@/services/projects";
 import { cn, formatBytes } from "@/lib/utils";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -42,6 +45,7 @@ const SETTINGS_SECTIONS = [
   { id: "documents", label: "New documents" },
   { id: "editor", label: "Editor" },
   { id: "storage", label: "Local data" },
+  { id: "backup", label: "Backup & restore" },
   { id: "about", label: "About" },
 ];
 
@@ -117,6 +121,9 @@ export function SettingsPage() {
   const [clearOpen, setClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [emptyTrashOpen, setEmptyTrashOpen] = useState(false);
+  const [exportingLibrary, setExportingLibrary] = useState(false);
+  const [importingLibrary, setImportingLibrary] = useState(false);
+  const libraryInputRef = useRef<HTMLInputElement>(null);
 
   const loadStorage = async () => {
     setLoadingStorage(true);
@@ -184,6 +191,45 @@ export function SettingsPage() {
       toast.error("The trash could not be emptied.");
     } finally {
       setClearing(false);
+    }
+  };
+
+  const handleExportLibrary = async () => {
+    setExportingLibrary(true);
+    try {
+      const count = await exportLibraryFile();
+      toast.success("Library backup saved", {
+        description: `${count} document${count === 1 ? "" : "s"} exported with their PDF assets.`,
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "The library backup could not be created.",
+      );
+    } finally {
+      setExportingLibrary(false);
+    }
+  };
+
+  const handleImportLibrary = async (file: File | undefined) => {
+    if (!file) return;
+    setImportingLibrary(true);
+    try {
+      const { documents: restored, collections } = await importLibraryFile(file);
+      await refreshDocuments();
+      void loadStorage();
+      toast.success(`${restored} document${restored === 1 ? "" : "s"} restored`, {
+        description:
+          collections > 0
+            ? `${collections} collection${collections === 1 ? "" : "s"} restored too.`
+            : "Trashed documents are not part of a backup.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "This library backup could not be restored.",
+      );
+    } finally {
+      setImportingLibrary(false);
+      if (libraryInputRef.current) libraryInputRef.current.value = "";
     }
   };
 
@@ -459,6 +505,70 @@ export function SettingsPage() {
               >
                 <Trash2 className="size-3.5" />
                 Clear library
+              </Button>
+            </div>
+          </SettingsSection>
+
+          <SettingsSection
+            id="backup"
+            title="Backup & restore"
+            description="Browser storage can be cleared by the browser itself. Keep a portable copy of the whole workspace, or bring one back into this browser."
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/15 px-4 py-3.5">
+              <div>
+                <p className="text-[12px] font-medium">Export the library</p>
+                <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                  {documents.length === 0
+                    ? "There are no documents to back up yet."
+                    : `${documents.length} document${
+                        documents.length === 1 ? "" : "s"
+                      }, their PDF assets, and your collections in one file. Trashed documents are not included.`}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                onClick={() => void handleExportLibrary()}
+                disabled={exportingLibrary || documents.length === 0}
+              >
+                {exportingLibrary ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Download className="size-3.5" />
+                )}
+                Export library
+              </Button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/15 px-4 py-3.5">
+              <div>
+                <p className="text-[12px] font-medium">Restore a backup</p>
+                <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                  Documents, pages, and collections are added alongside what is already here. Nothing
+                  is overwritten.
+                </p>
+              </div>
+              <input
+                ref={libraryInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={(event) => void handleImportLibrary(event.target.files?.[0])}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                onClick={() => libraryInputRef.current?.click()}
+                disabled={importingLibrary}
+              >
+                {importingLibrary ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Upload className="size-3.5" />
+                )}
+                Restore backup
               </Button>
             </div>
           </SettingsSection>

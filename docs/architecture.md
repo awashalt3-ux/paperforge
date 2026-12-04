@@ -120,6 +120,8 @@ Deleting a document is a two-stage flow:
 
 Imported PDF assets are stored as `Uint8Array`/`ArrayBuffer` data and never re-encoded. Project export serialises the active document and referenced assets to a versioned JSON file (`format: "paperforge-project"`, `version: 1`) with base64 asset payloads. Import validates the file, regenerates document/page/element/asset IDs, and remaps `source.assetId` references. This prevents an imported project from overwriting an existing document or sharing mutable assets.
 
+Library backup (`src/services/projects.ts`) uses the same machinery at workspace scope: `buildLibraryFile` collects every active document with its assets plus `listCollections`, and writes a `paperforge-library` JSON file. Nothing in the trash is included. `importLibraryFile` validates with `libraryFileSchema`, regenerates IDs for documents, assets, and collections, remaps both `source.assetId` and `collectionId`, de-duplicates titles and collection names against what is already stored, and writes everything in one transaction. A failed restore therefore leaves the workspace untouched. Version snapshots and the trash are not part of a backup: versions are history for a document that still exists, and the trash is a staging area.
+
 ## PDF rendering
 
 `src/services/pdfRenderer.ts` loads PDF.js, configures a worker, and keeps a small render cache keyed by asset/page/scale/rotation. Imported page rendering uses `(page.rotate + rotationOffset)` and swaps dimensions for 90°/270°.
@@ -127,6 +129,8 @@ Imported PDF assets are stored as `Uint8Array`/`ArrayBuffer` data and never re-e
 The editor mounts one Konva `Stage` per page. Each stage's scale equals the current zoom, so page-local units remain PDF points. Page components are lazy-mounted with an `IntersectionObserver` (`root` = scroll container, `rootMargin: 900px`). The first page stays mounted so thumbnails can be captured; the active page and any page being edited are mounted immediately. Editing pages cannot unmount while the inline textarea is open.
 
 Element nodes are wrapped in Konva `Group`s with full-size transparent hit rectangles. Text, table, and image content are clipped to their frames. Inline text editing is an absolutely positioned HTML `textarea` over the canvas, sized and rotated with the element.
+
+Because the frame clips, overflowing text is invisible unless the editor says so. `src/utils/textOverflow.ts` measures the wrapped height by building a throwaway `Konva.Text` with the element's width, padding, font, line height, and letter spacing — the same engine and font stack that draw the page — and caches the result by layout key. `TextNode` draws an amber marker when the measurement exceeds the frame, and `PropertiesPanel` reports the hidden height with a "Grow box to fit" action capped at the page bottom. The exporter wraps with pdf-lib metrics, so line breaks can differ by a fraction of a line, but both writers clip at the frame and the warning is measured against what the canvas shows.
 
 ## PDF import
 
@@ -205,8 +209,8 @@ Watermarks and page numbers use the same visual-page transforms as export so pla
 
 ## Testing
 
-- **Vitest** (`src/**/*.test.ts`) runs in jsdom. It covers affine math, page geometry, size presets, validation schemas, header/footer token rendering, all PDF tool operations (including metadata and N-up), template construction, ID regeneration, file validation, ZIP packaging, and the shortcut and tips registries. `src/tests/setup.ts` polyfills `Blob.arrayBuffer` for jsdom.
-- **Playwright** (`e2e/*.spec.ts`) runs against a Vite server on port 4173. It creates documents, edits text inline, exports and re-parses PDFs with header/footer tokens, imports a generated PDF and checks that its vector pages survive export, instantiates templates, exercises merge/split/metadata/N-up/range validation, verifies PNG export, favorites and collections, manual version checkpoints, moves documents through the trash, and checks the help centre, 404 recovery, and welcome tour. Fixtures are generated at runtime with pdf-lib; downloaded PDFs are inspected with pdf-lib and PDF.js.
+- **Vitest** (`src/**/*.test.ts`) runs in jsdom. It covers affine math, page geometry, size presets, validation schemas, header/footer token rendering, all PDF tool operations (including metadata and N-up), template construction, ID regeneration, file validation, ZIP packaging, the shortcut and tips registries, the document store's autosave and undo coalescing, and the project/library import pipeline (validated against a fake IndexedDB). `src/tests/setup.ts` polyfills `Blob.arrayBuffer`, `Blob.text`, and an in-memory `localStorage` for jsdom.
+- **Playwright** (`e2e/*.spec.ts`) runs against a Vite server on port 4173. It creates documents, edits text inline, exports and re-parses PDFs with header/footer tokens, imports a generated PDF and checks that its vector pages survive export, instantiates templates, exercises merge/split/metadata/N-up/range validation, verifies PNG export, favorites and collections, manual version checkpoints, moves documents through the trash, restores a library backup, flags overflowing text, and checks the help centre, 404 recovery, and welcome tour. Fixtures are generated at runtime with pdf-lib; downloaded PDFs are inspected with pdf-lib and PDF.js.
 
 The Playwright configuration starts the dev server automatically and reuses an existing server outside CI. Install the Chromium binary once with `npx playwright install chromium`.
 
