@@ -66,3 +66,28 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  offline:
+    name: Offline support
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify the service worker serves the studio offline
+        run: npx playwright test e2e/offline.spec.ts
+        env:
+          CI: "true"
+          E2E_MODE: preview

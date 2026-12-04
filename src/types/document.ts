@@ -136,7 +136,12 @@ export interface DocumentVersion {
   reason: VersionReason;
   label?: string;
   pageCount: number;
-  snapshot: PaperDocument;
+  /** Document JSON, present only on versions written before compression. */
+  snapshot?: PaperDocument;
+  /** gzip-compressed, base64-encoded document JSON. */
+  payload?: string;
+  /** Size of the stored payload in bytes, for the history list. */
+  sizeBytes?: number;
 }
 
 export interface PaperDocument {
@@ -145,6 +150,11 @@ export interface PaperDocument {
   pages: PaperPage[];
   createdAt: number;
   updatedAt: number;
+  /**
+   * Token rewritten on every content save. Two tabs compare it before writing
+   * so a newer revision is never silently overwritten.
+   */
+  revision?: string;
   thumbnail?: string;
   templateId?: string;
   /** Set when the document is in the trash. Missing on active documents. */

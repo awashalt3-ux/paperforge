@@ -16,3 +16,13 @@ ReactDOM.createRoot(container).render(
     </BrowserRouter>
   </React.StrictMode>,
 );
+
+// Production only: the generated service worker precaches the shell so the
+// studio opens offline. In development it would cache Vite's dev modules.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
+      // Offline support is a convenience; the studio works without it.
+    });
+  });
+}

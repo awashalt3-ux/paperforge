@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Eraser, Loader2, PenLine } from "lucide-react";
+import { Eraser, Loader2, PenLine, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { usePreferencesStore } from "@/store/preferencesStore";
 import { cn } from "@/lib/utils";
 
 interface SignatureDialogProps {
@@ -35,6 +36,9 @@ export function SignatureDialog({ open, onOpenChange, onCapture }: SignatureDial
   const [color, setColor] = useState(INK_COLORS[0].value);
   const [lineWidth, setLineWidth] = useState(WIDTHS[1]);
   const [saving, setSaving] = useState(false);
+  const savedSignatures = usePreferencesStore((state) => state.signatures);
+  const addSignature = usePreferencesStore((state) => state.addSignature);
+  const removeSignature = usePreferencesStore((state) => state.removeSignature);
 
   const resetCanvas = () => {
     const canvas = canvasRef.current;
@@ -157,7 +161,9 @@ export function SignatureDialog({ open, onOpenChange, onCapture }: SignatureDial
         cropWidth,
         cropHeight,
       );
-      onCapture(output.toDataURL("image/png"));
+      const dataUrl = output.toDataURL("image/png");
+      addSignature(dataUrl);
+      onCapture(dataUrl);
       onOpenChange(false);
     } finally {
       setSaving(false);
@@ -177,6 +183,42 @@ export function SignatureDialog({ open, onOpenChange, onCapture }: SignatureDial
             transparent image that you can resize and position.
           </DialogDescription>
         </DialogHeader>
+
+        {savedSignatures.length > 0 && (
+          <div className="space-y-2 rounded-lg border border-border bg-sunken/50 p-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <Label className="text-[11px]">Saved signatures</Label>
+              <span className="text-[10.5px] text-muted-foreground">
+                Kept on this device only
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {savedSignatures.map((src, index) => (
+                <div key={src.slice(-24)} className="group relative">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCapture(src);
+                      onOpenChange(false);
+                    }}
+                    className="h-11 w-28 rounded border border-border bg-white p-1 transition-colors hover:border-ring/60"
+                    aria-label={`Insert saved signature ${index + 1}`}
+                  >
+                    <img src={src} alt="" className="h-full w-full object-contain" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeSignature(src)}
+                    className="absolute -right-1.5 -top-1.5 hidden size-4 place-items-center rounded-full border border-border bg-card text-muted-foreground hover:text-destructive group-hover:grid"
+                    aria-label={`Delete saved signature ${index + 1}`}
+                  >
+                    <X className="size-2.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
           <div className="relative overflow-hidden rounded-lg border border-dashed border-border bg-white">

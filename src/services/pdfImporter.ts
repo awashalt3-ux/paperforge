@@ -4,6 +4,7 @@ import { createDocumentId, createAssetId, createPageId } from "@/utils/id";
 import { createMetadata } from "@/utils/documentFactory";
 import { fileBaseName } from "@/lib/utils";
 import { validatePdfFile } from "@/utils/files";
+import { assertStorageHeadroom } from "@/utils/storage";
 
 export const MAX_IMPORTED_PAGES = 500;
 
@@ -77,6 +78,11 @@ export async function importPdfFile(
     );
   }
   onProgress?.("Preparing pages…");
+  try {
+    await assertStorageHeadroom(file.size, "PDF");
+  } catch (error) {
+    throw new PdfImportError(error instanceof Error ? error.message : "Storage is full.");
+  }
   const bytes = await file.arrayBuffer();
   const documentId = createDocumentId();
   const assetId = createAssetId();

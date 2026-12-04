@@ -176,7 +176,7 @@ export function VersionHistoryDialog({
                     <p className="mt-0.5 text-[10.5px] text-muted-foreground">
                       {version.label ? `${version.label} · ` : ""}
                       {version.pageCount} page{version.pageCount === 1 ? "" : "s"} ·{" "}
-                      {formatBytes(JSON.stringify(version.snapshot).length)}
+                      {formatBytes(version.sizeBytes ?? 0)}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1 opacity-80 transition-opacity group-hover:opacity-100">

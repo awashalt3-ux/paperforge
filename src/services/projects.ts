@@ -14,6 +14,7 @@ import type {
 } from "@/types/document";
 import { arrayBufferToBase64, base64ToArrayBuffer } from "@/utils/files";
 import { downloadBlob, safeFileName } from "@/lib/utils";
+import { assertStorageHeadroom } from "@/utils/storage";
 import {
   libraryFileSchema,
   projectFileSchema,
@@ -144,6 +145,11 @@ async function parseJsonFile(file: File, limit: number, label: string): Promise<
     throw new ProjectFileError(
       `This ${label} is larger than the ${Math.round(limit / (1024 * 1024))} MB import limit.`,
     );
+  }
+  try {
+    await assertStorageHeadroom(file.size, label);
+  } catch (error) {
+    throw new ProjectFileError(error instanceof Error ? error.message : "Storage is full.");
   }
   try {
     return JSON.parse(await file.text());

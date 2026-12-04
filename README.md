@@ -43,13 +43,15 @@ A local-first, open-source PDF studio for designing, editing, and processing doc
 
 - **Search that works** — `Ctrl/Cmd+K` opens a command palette covering recent documents, favorites, editor actions, versions, destinations, PDF tools, help, and create/import actions, with full keyboard navigation.
 - **Favorites, collections and tags** — star documents, group them into named collections, tag them, and filter the library or run bulk favorite, collection, and trash actions.
-- **Version history** — manual checkpoints plus automatic snapshots (at most one every three minutes, 25 per document), with restore, delete, and purge controls. A snapshot is taken before restoring or exporting.
+- **Version history** — manual checkpoints plus automatic snapshots (at most one every three minutes, 25 per document), with restore, delete, and purge controls. Snapshots are gzip-compressed before storage; a snapshot is taken before restoring, exporting, or overwriting another tab's copy.
 - **Trash with recovery** — deleted documents rest in the trash for 30 days. Restore them, delete permanently, or empty the trash; expired items are purged automatically on startup.
 - **Local-first persistence** — Dexie/IndexedDB schema v3 with a soft migration, autosave every 500 ms, document thumbnails, restore-on-open, storage statistics, and reset controls. **Library backup and restore** writes all active documents, assets, and collections to a single file and brings them back under fresh IDs.
+- **Safe under real conditions** — two tabs editing one document get a conflict prompt instead of silently overwriting each other, a full browser storage produces an actionable message with an export shortcut, oversized imports are refused before they start, and version snapshots are gzip-compressed before they are stored.
+- **Installable and offline** — a generated service worker precaches the shell, fonts, and PDF worker, so the studio opens and works with no connection. Real PNG icons and a maskable set come from the brand mark.
 - **Onboarding and help** — an opt-in welcome tour, a searchable `/help` guide, contextual tips, and a quick-help dialog from the sidebar.
 - **A 404 that helps** — unknown routes render a styled recovery page with document search, recent documents, destination cards, and create/import shortcuts.
 - **Precision interface** — neutral graphite and paper surfaces, hairline borders, one cobalt accent reserved for selection and focus, and near-black primary actions. Inter for the interface with JetBrains Mono for figures, tabular numbers, a real neutral dark mode, 150–220 ms motion, reduced-motion support, and desktop-first responsive layouts. The brand mark keeps the forge green inside the product chrome.
-- **Installable** — a web app manifest makes Paperforge installable as a standalone app.
+- **Installable** — a web app manifest and a generated service worker make Paperforge installable, and the precached shell opens offline.
 
 ## Requirements
 
@@ -105,6 +107,8 @@ Documents can be renamed, duplicated, searched by title, tag, or collection, fil
 
 The sidebar lists favorites and collections and shows local storage usage. Collections can be created, renamed, and deleted without touching their documents. Tags are edited in the document inspector and are searchable from the library.
 
+If the same document is open in two tabs, each save compares its revision token with the stored one. The second tab to save sees a **conflict** banner and chooses to reload the other copy or keep its own; keeping it stores the other copy in version history first.
+
 Open **Version history** from the editor menu to create a named checkpoint, inspect the timeline (date, reason, page count), restore, or delete a version. Automatic snapshots are throttled to one every three minutes and capped at 25 per document; older snapshots are pruned first, and storage statistics include their footprint.
 
 ### Importing PDFs
@@ -119,7 +123,7 @@ Select an element and use the floating selection toolbar for bold, italic, under
 
 Drag on the canvas to move; use the transformer handles to resize or rotate. Hold Shift while selecting for a multi-selection, then align or distribute from the selection toolbar. Focus mode hides the surrounding panels, and page rules and snap guides can be toggled independently.
 
-Double-click text (or select it and press `Enter`) to edit inline. `Ctrl+Enter` commits; `Escape` cancels. Text is clipped at its frame in the editor and in the exported PDF, so a box that is too short hides the rest of the paragraph: an amber marker appears at the frame's bottom-right corner, and the inspector offers **Grow box to fit**.
+Double-click text (or select it and press `Enter`) to edit inline. `Ctrl+Enter` commits; `Escape` cancels. Text is clipped at its frame in the editor and in the exported PDF, so a box that is too short hides the rest of the paragraph: an amber marker appears at the frame's bottom-right corner, and the inspector offers **Grow box to fit**. Drawn signatures are kept on the device, so the signature dialog can insert a saved one without signing again.
 
 ### Exporting
 
@@ -256,6 +260,7 @@ Playwright covers blank-document creation, inline editing, vector PDF export wit
 ```bash
 npm test
 npm run test:e2e
+E2E_MODE=preview npx playwright test e2e/offline.spec.ts   # after npm run build
 ```
 
 ## Contributing

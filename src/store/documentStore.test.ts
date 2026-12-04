@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { clearAllData, getDocument } from "@/db/database";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearAllData, db, getDocument } from "@/db/database";
 import { useDocumentStore } from "@/store/documentStore";
 import { usePreferencesStore } from "@/store/preferencesStore";
 import { defaultText } from "@/utils/elementDefaults";
@@ -18,6 +18,8 @@ async function startDocument(title = "Store test") {
     text: "Hello",
   });
   useDocumentStore.getState().addElement(document.pages[0].id, element);
+  // Persist the element so tests can simulate another tab reading the stored copy.
+  await useDocumentStore.getState().saveNow();
   return { documentId: document.id, pageId: document.pages[0].id, element };
 }
 
@@ -117,5 +119,79 @@ describe("autosave", () => {
     const savedElement = saved?.pages[0].elements.find((item) => item.id === "el_test");
     expect(savedElement?.x).toBe(77);
     expect(useDocumentStore.getState().saveStatus).toBe("saved");
+  });
+});
+
+describe("multi-tab safety", () => {
+  async function writeFromAnotherTab(documentId: string, x: number): Promise<void> {
+    const stored = await getDocument(documentId);
+    if (!stored) throw new Error("missing document");
+    const element = stored.pages[0].elements.find((item) => item.id === "el_test");
+    if (element) element.x = x;
+    // A real second tab writes a fresh revision token with its save.
+    await db.documents.put({ ...stored, updatedAt: Date.now(), revision: "rev_other_tab" });
+  }
+
+  it("detects a newer revision written by another tab", async () => {
+    const { documentId } = await startDocument("Conflicted");
+    await writeFromAnotherTab(documentId, 200);
+
+    useDocumentStore
+      .getState()
+      .updateElement("el_test", { x: 10 }, { historyKey: "element-el_test" });
+    await useDocumentStore.getState().saveNow();
+
+    const state = useDocumentStore.getState();
+    expect(state.saveStatus).toBe("conflict");
+    expect(state.conflict).toBe(true);
+    const stored = await getDocument(documentId);
+    const storedElement = stored?.pages[0].elements.find((item) => item.id === "el_test");
+    expect(storedElement?.x).toBe(200);
+  });
+
+  it("reloads the other tab's copy when asked", async () => {
+    const { documentId } = await startDocument("Reload me");
+    await writeFromAnotherTab(documentId, 200);
+    useDocumentStore
+      .getState()
+      .updateElement("el_test", { x: 10 }, { historyKey: "element-el_test" });
+    await useDocumentStore.getState().saveNow();
+
+    expect(await useDocumentStore.getState().resolveConflict("reload")).toBe(true);
+    expect(useDocumentStore.getState().conflict).toBe(false);
+    expect(elementX()).toBe(200);
+  });
+
+  it("overwrites the other tab's copy when the author keeps their edits", async () => {
+    const { documentId } = await startDocument("Keep mine");
+    await writeFromAnotherTab(documentId, 200);
+    useDocumentStore
+      .getState()
+      .updateElement("el_test", { x: 10 }, { historyKey: "element-el_test" });
+    await useDocumentStore.getState().saveNow();
+
+    expect(await useDocumentStore.getState().resolveConflict("overwrite")).toBe(true);
+    expect(useDocumentStore.getState().conflict).toBe(false);
+    const stored = await getDocument(documentId);
+    const storedElement = stored?.pages[0].elements.find((item) => item.id === "el_test");
+    expect(storedElement?.x).toBe(10);
+  });
+});
+
+describe("storage failures", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("explains a full browser storage instead of showing a raw error", async () => {
+    await startDocument("Full disk");
+    vi.spyOn(db.documents, "get").mockImplementation(() => {
+      throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+    });
+
+    await useDocumentStore.getState().saveNow();
+
+    const state = useDocumentStore.getState();
+    expect(state.saveStatus).toBe("error");
+    expect(state.storageFull).toBe(true);
+    expect(state.error).toMatch(/storage is full/i);
   });
 });

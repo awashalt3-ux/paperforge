@@ -17,8 +17,21 @@ All notable changes to Paperforge are documented here. The format follows
   the exported PDF, which both clip at the frame.
 - **Lint.** `npm run lint` runs ESLint with the classic React hook rules, `jsx-a11y`, and
   `typescript-eslint`; CI runs it before the build.
-- **Store and project tests.** Vitest now covers autosave, undo coalescing, and the project/library
-  import pipeline through a fake IndexedDB.
+- **Offline installation.** The production build now emits a service worker that precaches the
+  shell, fonts, icons, and the PDF.js worker, so Paperforge opens and works with no connection. The
+  manifest ships real PNG and maskable icons, and CI verifies the offline flow against the built app.
+- **Cross-tab protection.** Every content save writes a revision token and checks the stored one
+  first. A second tab editing the same document now gets a conflict banner and chooses to reload the
+  other copy or keep its own; overwriting keeps the other copy in version history. Other tabs refresh
+  their dashboard lists through a `BroadcastChannel`.
+- **Actionable storage failures.** A full browser storage now explains itself and offers an export
+  shortcut, and PDF, project, and library imports check free space before starting.
+- **Saved signatures.** Drawn signatures are kept on the device (up to six) and can be inserted
+  again from the signature dialog.
+- **Compressed version history.** Snapshots are gzip-compressed before storage; the history list
+  reports the compressed size. Existing uncompressed snapshots still restore.
+- **Tests.** Unit coverage for storage headroom, snapshot encoding, revision conflicts and quota
+  errors, and saved signatures; Playwright coverage for offline launch and multi-tab conflicts.
 
 ### Changed
 
@@ -35,6 +48,11 @@ All notable changes to Paperforge are documented here. The format follows
 
 ### Fixed
 
+- A conflict between two tabs could silently drop one author's changes; content saves now verify the
+  stored revision and ask before overwriting.
+- Saving with a full browser storage produced the raw DOM error instead of a recovery path.
+- The offline shell did not load after installation because cache lookups did not ignore `Vary`,
+  which module requests set via their `Origin` header.
 - The sidebar storage summary said "1 documents · 1 pages"; counts now agree with their nouns.
 - Command palette action icons were all the same document glyph; each action now has its own icon,
   and the palette search field no longer draws a full-width focus ring.

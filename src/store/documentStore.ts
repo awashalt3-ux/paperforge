@@ -22,12 +22,14 @@ import {
   purgeExpiredTrash,
   putCollection,
   putDocument,
+  putDocumentIfRevision,
   restoreDocument as restoreDocumentRecord,
   trashDocument as trashDocumentRecord,
   updateDocumentThumbnail,
   db,
 } from "@/db/database";
-import { maybeAutoVersion } from "@/services/versioning";
+import { maybeAutoVersion, recordVersion } from "@/services/versioning";
+import { broadcastDocumentChange } from "@/lib/syncTabs";
 import {
   createBlankDocument,
   createBlankPage,
@@ -40,7 +42,7 @@ import { paperDocumentSchema } from "@/utils/validation";
 import { createId } from "@/utils/id";
 import { usePreferencesStore } from "@/store/preferencesStore";
 
-export type SaveStatus = "idle" | "saved" | "saving" | "unsaved" | "error";
+export type SaveStatus = "idle" | "saved" | "saving" | "unsaved" | "error" | "conflict";
 
 export interface CommitOptions {
   history?: boolean;
@@ -65,6 +67,10 @@ interface DocumentState {
   saveStatus: SaveStatus;
   lastSavedAt: number | null;
   error: string | null;
+  /** Another tab stored a newer revision of the open document. */
+  conflict: boolean;
+  /** The last write failed because browser storage is full. */
+  storageFull: boolean;
 
   initialize: () => Promise<void>;
   refreshDocuments: () => Promise<void>;
@@ -102,6 +108,8 @@ interface DocumentState {
   setError: (error: string | null) => void;
   setImporting: (value: boolean) => void;
   saveNow: () => Promise<void>;
+  /** Resolve a cross-tab write conflict by reloading or overriding. */
+  resolveConflict: (strategy: "reload" | "overwrite") => Promise<boolean>;
 
   undo: () => void;
   redo: () => void;
@@ -138,6 +146,8 @@ interface DocumentState {
 let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
 let lastHistoryKey: string | null = null;
 let lastHistoryAt = 0;
+/** Revision token this tab last wrote; a mismatch means another tab saved. */
+let savedRevision: string | null = null;
 const HISTORY_LIMIT = 60;
 const AUTOSAVE_DELAY = 500;
 
@@ -204,24 +214,58 @@ async function persistActive(
   const document = get().activeDocument;
   if (!document) return;
   const snapshot = cloneDocument(document);
+  snapshot.revision = createId("rev");
+  const expectedRevision = savedRevision;
   set({ saveStatus: "saving" });
   try {
-    await putDocument(snapshot);
+    const result = await putDocumentIfRevision(snapshot, expectedRevision);
+    if (result === "conflict") {
+      // Another tab wrote a newer revision. Keep the local draft in memory and
+      // ask the author which copy wins instead of silently overwriting either.
+      set({
+        saveStatus: "conflict",
+        conflict: true,
+        error: null,
+        storageFull: false,
+      });
+      return;
+    }
     void maybeAutoVersion(snapshot).catch(() => undefined);
+    savedRevision = snapshot.revision;
+    broadcastDocumentChange(snapshot.id);
     const latest = get().activeDocument;
     if (latest?.id === snapshot.id) {
       set({
         saveStatus: latest.updatedAt === snapshot.updatedAt ? "saved" : "unsaved",
         lastSavedAt: Date.now(),
+        conflict: false,
+        storageFull: false,
+        error: null,
         documents: mergeSummary(get().documents, latest),
       });
     }
   } catch (error) {
+    const full = isQuotaError(error);
     set({
       saveStatus: "error",
-      error: error instanceof Error ? error.message : "Autosave failed.",
+      storageFull: full,
+      error: full
+        ? "Browser storage is full. Export a project file to keep your work, then free space in Settings."
+        : error instanceof Error
+          ? error.message
+          : "Autosave failed.",
     });
   }
+}
+
+function isQuotaError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const candidate = error as { name?: string; code?: number; message?: string };
+  return (
+    candidate.name === "QuotaExceededError" ||
+    candidate.code === 22 ||
+    /quota/i.test(candidate.message ?? "")
+  );
 }
 
 export const useDocumentStore = create<DocumentState>((set, get) => ({
@@ -237,6 +281,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   saveStatus: "idle",
   lastSavedAt: null,
   error: null,
+  conflict: false,
+  storageFull: false,
 
   initialize: async () => {
     if (get().initialized) return;
@@ -275,6 +321,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   createDocument: async (options) => {
     const document = createBlankDocument(options);
+    document.revision = createId("rev");
+    savedRevision = document.revision;
     await putDocument(document);
     set((state) => ({
       documents: mergeSummary(state.documents, document),
@@ -282,27 +330,33 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       historyPast: [],
       historyFuture: [],
       saveStatus: "saved",
+      conflict: false,
+      storageFull: false,
       error: null,
     }));
     return document;
   },
 
   createFromDocument: async (document, assets = []) => {
+    const created = { ...document, revision: createId("rev") };
+    savedRevision = created.revision;
     await db.transaction("rw", db.documents, db.pdfAssets, async () => {
-      await db.documents.put(document);
+      await db.documents.put(created);
       for (const asset of assets) {
         await db.pdfAssets.put(asset);
       }
     });
     set((state) => ({
-      documents: mergeSummary(state.documents, document),
-      activeDocument: document,
+      documents: mergeSummary(state.documents, created),
+      activeDocument: created,
       historyPast: [],
       historyFuture: [],
       saveStatus: "saved",
+      conflict: false,
+      storageFull: false,
       error: null,
     }));
-    return document;
+    return created;
   },
 
   openDocument: async (id) => {
@@ -333,12 +387,15 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       const document = parsed.data as PaperDocument;
       lastHistoryKey = null;
       lastHistoryAt = 0;
+      savedRevision = document.revision ?? null;
       set({
         activeDocument: document,
         historyPast: [],
         historyFuture: [],
         isLoading: false,
         saveStatus: "saved",
+        conflict: false,
+        storageFull: false,
         lastSavedAt: document.updatedAt,
       });
       return document;
@@ -353,6 +410,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   closeDocument: async () => {
     await get().saveNow();
+    savedRevision = null;
     set({ activeDocument: null, historyPast: [], historyFuture: [] });
   },
 
@@ -422,7 +480,11 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     const clean = title.trim();
     if (!clean) return;
     const now = Date.now();
-    await db.documents.update(id, { title: clean, updatedAt: now });
+    // A rename is a content change: give it a new revision so an open tab with
+    // the old title conflicts instead of reverting the new one.
+    const revision = createId("rev");
+    await db.documents.update(id, { title: clean, updatedAt: now, revision });
+    if (get().activeDocument?.id === id) savedRevision = revision;
     set((state) => {
       const active =
         state.activeDocument?.id === id
@@ -430,6 +492,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
               ...state.activeDocument,
               title: clean,
               updatedAt: now,
+              revision,
               metadata: { ...state.activeDocument.metadata, title: clean },
             }
           : state.activeDocument;
@@ -553,12 +616,15 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   },
 
   replaceActiveDocument: (document) => {
+    savedRevision = document.revision ?? null;
     set({
       activeDocument: document,
       historyPast: [],
       historyFuture: [],
       documents: mergeSummary(get().documents, document),
       saveStatus: "saved",
+      conflict: false,
+      storageFull: false,
       lastSavedAt: Date.now(),
       error: null,
     });
@@ -644,6 +710,61 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       autosaveTimer = null;
     }
     await persistActive(get, set);
+  },
+
+  resolveConflict: async (strategy) => {
+    const document = get().activeDocument;
+    if (!document) return false;
+    try {
+      if (strategy === "reload") {
+        const stored = await getDocument(document.id);
+        if (!stored) return false;
+        const parsed = paperDocumentSchema.safeParse(stored);
+        if (!parsed.success) return false;
+        const next = parsed.data as PaperDocument;
+        lastHistoryKey = null;
+        lastHistoryAt = 0;
+        savedRevision = next.revision ?? null;
+        set({
+          activeDocument: next,
+          historyPast: [],
+          historyFuture: [],
+          saveStatus: "saved",
+          conflict: false,
+          storageFull: false,
+          error: null,
+          lastSavedAt: Date.now(),
+          documents: mergeSummary(get().documents, next),
+        });
+        return true;
+      }
+
+      // Overwriting another tab's copy is destructive, so keep what it wrote
+      // in the version history first.
+      const stored = await getDocument(document.id);
+      if (stored && stored.updatedAt !== document.updatedAt) {
+        await recordVersion(stored, "manual", "Before overwriting another tab").catch(
+          () => undefined,
+        );
+      }
+      const forced = { ...cloneDocument(document), updatedAt: Date.now(), revision: createId("rev") };
+      await putDocument(forced);
+      savedRevision = forced.revision ?? null;
+      broadcastDocumentChange(forced.id);
+      set({
+        activeDocument: forced,
+        saveStatus: "saved",
+        conflict: false,
+        storageFull: false,
+        error: null,
+        lastSavedAt: Date.now(),
+        documents: mergeSummary(get().documents, forced),
+      });
+      return true;
+    } catch {
+      set({ error: "The conflict could not be resolved." });
+      return false;
+    }
   },
 
   undo: () => {

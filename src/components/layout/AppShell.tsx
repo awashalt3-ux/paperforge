@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn, formatBytes, isTypingTarget } from "@/lib/utils";
+import { subscribeToDocumentChanges } from "@/lib/syncTabs";
 import { DESTINATIONS } from "@/lib/navigation";
 import { useDocumentStore } from "@/store/documentStore";
 import { useUIStore } from "@/store/uiStore";
@@ -164,6 +165,7 @@ export function AppShell() {
   const documents = useDocumentStore((state) => state.documents);
   const collections = useDocumentStore((state) => state.collections);
   const initialize = useDocumentStore((state) => state.initialize);
+  const refreshDocuments = useDocumentStore((state) => state.refreshDocuments);
   const deleteCollection = useDocumentStore((state) => state.deleteCollection);
   const openCreateDialog = useUIStore((state) => state.setCreateDialogOpen);
   const openImportDialog = useUIStore((state) => state.setImportDialogOpen);
@@ -187,6 +189,10 @@ export function AppShell() {
   useEffect(() => {
     void initialize();
   }, [initialize]);
+
+  // Writes from another tab should not leave this dashboard showing stale
+  // titles, thumbnails, or counts.
+  useEffect(() => subscribeToDocumentChanges(() => void refreshDocuments()), [refreshDocuments]);
 
   useEffect(() => {
     setDrawerOpen(false);

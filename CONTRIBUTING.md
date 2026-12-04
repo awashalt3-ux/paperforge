@@ -64,6 +64,12 @@ testing strategy. Read it before changing export or geometry code.
   and the inspector's "Grow box to fit" action agree with what the canvas draws.
 - **Backups never overwrite.** Imported project files and library backups always write under fresh
   IDs and de-duplicate titles ("Invoice (2)"), so a restore can be repeated safely.
+- **Saves are revision-checked.** Content writes go through `documentStore` and
+  `putDocumentIfRevision`; never write a whole document with a bare `put` from UI code, or another
+  tab's newer copy can be lost.
+- **Offline is part of the build.** `scripts/postbuild.mjs` generates the service worker from the
+  files in `dist`, so anything new that ships must still work from the cache: same-origin, no
+  runtime CDN, and no code that assumes the network is reachable.
 - **Practice restraint in the UI.** The palette is warm paper and forge green. Reach for the
   existing components (`Button`, `PanelSection`, `TipCard`, `EmptyState` patterns) before adding
   new ones.

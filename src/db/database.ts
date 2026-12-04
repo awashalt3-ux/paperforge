@@ -94,6 +94,25 @@ export async function putDocument(document: PaperDocument): Promise<void> {
   await db.documents.put(document);
 }
 
+export type DocumentWriteResult = "saved" | "conflict";
+
+/**
+ * Write a document only if the stored revision is still the one this tab last
+ * wrote. Direct metadata updates (favourite, title, thumbnail) keep the
+ * revision, so they never create a false conflict.
+ */
+export async function putDocumentIfRevision(
+  document: PaperDocument,
+  expectedRevision: string | null,
+): Promise<DocumentWriteResult> {
+  return db.transaction("rw", db.documents, async () => {
+    const stored = await db.documents.get(document.id);
+    if (stored?.revision && stored.revision !== expectedRevision) return "conflict";
+    await db.documents.put(document);
+    return "saved";
+  });
+}
+
 export async function updateDocumentThumbnail(
   id: string,
   thumbnail: string | undefined,

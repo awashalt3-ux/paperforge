@@ -104,6 +104,7 @@ const SAVE_LABELS: Record<SaveStatus, string> = {
   saving: "Saving…",
   unsaved: "Unsaved",
   error: "Save failed",
+  conflict: "Conflict",
 };
 
 function SaveIndicator({
@@ -120,7 +121,7 @@ function SaveIndicator({
   const tone =
     status === "error"
       ? "text-destructive"
-      : status === "unsaved"
+      : status === "conflict" || status === "unsaved"
         ? "text-amber-600 dark:text-amber-400"
         : status === "saved"
           ? "text-emerald-700 dark:text-emerald-400"
@@ -140,7 +141,7 @@ function SaveIndicator({
         >
           {status === "saving" ? (
             <Loader2 className="size-2.5 animate-spin" />
-          ) : status === "error" ? (
+          ) : status === "error" || status === "conflict" ? (
             <AlertTriangle className="size-2.5" />
           ) : status === "unsaved" ? (
             <span className="size-1.5 rounded-full bg-amber-500" />
@@ -154,9 +155,11 @@ function SaveIndicator({
       <TooltipContent side="bottom">
         {status === "error"
           ? "Your latest changes could not be saved. Click to try again."
-          : lastSavedAt
-            ? `Last saved ${formatRelativeDate(lastSavedAt)}. Click to save now.`
-            : "Saved locally in this browser. Click to save now."}
+          : status === "conflict"
+            ? "Another tab saved a newer version. Choose which copy to keep."
+            : lastSavedAt
+              ? `Last saved ${formatRelativeDate(lastSavedAt)}. Click to save now.`
+              : "Saved locally in this browser. Click to save now."}
       </TooltipContent>
     </Tooltip>
   );
@@ -250,6 +253,10 @@ export function EditorPage() {
   const saveStatus = useDocumentStore((state) => state.saveStatus);
   const lastSavedAt = useDocumentStore((state) => state.lastSavedAt);
   const storeError = useDocumentStore((state) => state.error);
+  const conflict = useDocumentStore((state) => state.conflict);
+  const storageFull = useDocumentStore((state) => state.storageFull);
+  const resolveConflict = useDocumentStore((state) => state.resolveConflict);
+  const [resolving, setResolving] = useState(false);
   const canUndo = useDocumentStore((state) => state.historyPast.length > 0);
   const canRedo = useDocumentStore((state) => state.historyFuture.length > 0);
   const saveNow = useDocumentStore((state) => state.saveNow);
@@ -1194,6 +1201,24 @@ export function EditorPage() {
   const leftToggleLabel = leftPanelOpen ? "Hide pages panel" : "Show pages panel";
   const rightToggleLabel = rightPanelOpen ? "Hide properties panel" : "Show properties panel";
 
+  const handleResolve = async (strategy: "reload" | "overwrite") => {
+    setResolving(true);
+    try {
+      const resolved = await resolveConflict(strategy);
+      if (resolved) {
+        toast.success(
+          strategy === "reload"
+            ? "Reloaded the version saved in the other tab"
+            : "Your changes were saved over the other copy",
+        );
+      } else {
+        toast.error("This conflict could not be resolved.");
+      }
+    } finally {
+      setResolving(false);
+    }
+  };
+
   return (
     <div className="flex h-screen min-h-0 flex-col overflow-hidden bg-background">
       <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-2.5">
@@ -1456,6 +1481,53 @@ export function EditorPage() {
           </DropdownMenu>
         </div>
       </header>
+
+      {(conflict || storageFull) && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-warning/30 bg-warning/10 px-3 py-2 text-[11.5px]">
+          <AlertTriangle className="size-3.5 shrink-0 text-warning" />
+          <p className="min-w-0 flex-1 leading-relaxed text-foreground/90">
+            {conflict
+              ? "Another tab saved a newer version of this document. Reload that copy, or keep your edits and overwrite it."
+              : "Browser storage is full, so the latest change is not saved. Export a project file to keep your work, then free space in Settings."}
+          </p>
+          <div className="flex items-center gap-1.5">
+            {conflict ? (
+              <>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  disabled={resolving}
+                  onClick={() => void handleResolve("reload")}
+                >
+                  Reload saved version
+                </Button>
+                <Button
+                  size="xs"
+                  disabled={resolving}
+                  onClick={() => void handleResolve("overwrite")}
+                >
+                  Keep my changes
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={() => void handleExportProject()}
+                >
+                  <FileDown className="size-3.5" />
+                  Export project file
+                </Button>
+                <Button size="xs" variant="outline" asChild>
+                  <Link to="/settings">Manage storage</Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {!focusMode && (
         <EditorToolbar

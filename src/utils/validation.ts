@@ -122,6 +122,7 @@ export const paperDocumentSchema = z.object({
   pages: z.array(paperPageSchema).min(1).max(500),
   createdAt: finiteNumber,
   updatedAt: finiteNumber,
+  revision: z.string().max(80).optional(),
   thumbnail: z.string().optional(),
   templateId: z.string().optional(),
   deletedAt: finiteNumber.optional(),

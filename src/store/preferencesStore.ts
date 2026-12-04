@@ -4,6 +4,9 @@ import { persist } from "zustand/middleware";
 export type ThemeMode = "light" | "dark" | "system";
 export type DefaultPageSize = "a4" | "a5" | "letter";
 
+/** How many drawn signatures are kept for reuse. */
+export const MAX_SIGNATURES = 6;
+
 interface PreferencesState {
   theme: ThemeMode;
   defaultPageSize: DefaultPageSize;
@@ -14,6 +17,8 @@ interface PreferencesState {
   gridSize: number;
   autosave: boolean;
   reduceMotion: boolean;
+  /** Drawn signatures (PNG data URLs) kept on this device for reuse. */
+  signatures: string[];
   setTheme: (theme: ThemeMode) => void;
   setDefaultPageSize: (size: DefaultPageSize) => void;
   setDefaultOrientation: (orientation: "portrait" | "landscape") => void;
@@ -23,6 +28,8 @@ interface PreferencesState {
   setGridSize: (value: number) => void;
   setAutosave: (value: boolean) => void;
   setReduceMotion: (value: boolean) => void;
+  addSignature: (dataUrl: string) => void;
+  removeSignature: (dataUrl: string) => void;
 }
 
 export const usePreferencesStore = create<PreferencesState>()(
@@ -37,6 +44,7 @@ export const usePreferencesStore = create<PreferencesState>()(
       gridSize: 10,
       autosave: true,
       reduceMotion: false,
+      signatures: [],
       setTheme: (theme) => set({ theme }),
       setDefaultPageSize: (defaultPageSize) => set({ defaultPageSize }),
       setDefaultOrientation: (defaultOrientation) => set({ defaultOrientation }),
@@ -46,6 +54,15 @@ export const usePreferencesStore = create<PreferencesState>()(
       setGridSize: (gridSize) => set({ gridSize }),
       setAutosave: (autosave) => set({ autosave }),
       setReduceMotion: (reduceMotion) => set({ reduceMotion }),
+      addSignature: (dataUrl) =>
+        set((state) => {
+          if (!dataUrl || state.signatures.includes(dataUrl)) return state;
+          return { signatures: [dataUrl, ...state.signatures].slice(0, MAX_SIGNATURES) };
+        }),
+      removeSignature: (dataUrl) =>
+        set((state) => ({
+          signatures: state.signatures.filter((item) => item !== dataUrl),
+        })),
     }),
     { name: "paperforge-preferences", version: 1 },
   ),

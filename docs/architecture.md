@@ -105,10 +105,12 @@ rewriting existing documents. An active document has no `deletedAt`; a trashed d
 timestamp. Listing helpers (`listDocumentSummaries`, `listTrashedDocumentSummaries`) partition the
 two, and the store keeps both lists in memory so the dashboard can switch views without a query.
 
-Version snapshots are taken manually, before restoring or exporting, and automatically after edits
-with a three-minute throttle. The store keeps at most 25 versions per document and deletes the
-oldest first; version bytes are included in the Settings storage gauge. Removing a document cascades
-to its versions.
+Version snapshots are taken manually, before restoring, exporting, or overwriting another tab's
+copy, and automatically after edits with a three-minute throttle. Snapshots are JSON-serialised and
+gzip-compressed (`CompressionStream`) into a base64 `payload`; older uncompressed `snapshot` rows
+remain readable. The store keeps at most 25 versions per document and deletes the oldest first;
+version bytes are included in the Settings storage gauge. Removing a document cascades to its
+versions.
 
 Deleting a document is a two-stage flow:
 
@@ -202,6 +204,19 @@ Interface fonts (Inter for text, JetBrains Mono for figures) are self-hosted fro
 `public/webfonts/` and declared in `src/styles/fonts.css`, so the app makes no runtime font requests
 and works offline. The export engine uses the separate Inter TTFs in `public/fonts/`.
 
+## Offline and installation
+
+`scripts/postbuild.mjs` writes `dist/sw.js` after every production build. It precaches the shell and
+every built file (fonts, icons, the PDF.js worker) under a content-hashed cache name, serves
+navigations from the cached `index.html`, and removes older caches on activation. Cache lookups use
+`ignoreVary: true`, because Vite serves assets with a `Vary` header and a module request carries an
+`Origin` header that the precache request did not. `src/main.tsx` registers the worker in production
+only; in development it would cache Vite's module graph.
+
+The manifest lists PNG icons at 192 and 512 px plus maskable variants generated from
+`public/favicon.svg` (see `public/icons/README.md`), so installable browsers do not have to rasterise
+an SVG.
+
 ## PDF tools
 
 `src/services/pdfTools.ts` contains all eleven operations and shared helpers. Each operation:
@@ -216,9 +231,11 @@ Watermarks and page numbers use the same visual-page transforms as export so pla
 ## Testing
 
 - **Vitest** (`src/**/*.test.ts`) runs in jsdom. It covers affine math, page geometry, size presets, validation schemas, header/footer token rendering, all PDF tool operations (including metadata and N-up), template construction, ID regeneration, file validation, ZIP packaging, the shortcut and tips registries, the document store's autosave and undo coalescing, and the project/library import pipeline (validated against a fake IndexedDB). `src/tests/setup.ts` polyfills `Blob.arrayBuffer`, `Blob.text`, and an in-memory `localStorage` for jsdom.
-- **Playwright** (`e2e/*.spec.ts`) runs against a Vite server on port 4173. It creates documents, edits text inline, exports and re-parses PDFs with header/footer tokens, imports a generated PDF and checks that its vector pages survive export, instantiates templates, exercises merge/split/metadata/N-up/range validation, verifies PNG export, favorites and collections, manual version checkpoints, moves documents through the trash, restores a library backup, flags overflowing text, and checks the help centre, 404 recovery, and welcome tour. Fixtures are generated at runtime with pdf-lib; downloaded PDFs are inspected with pdf-lib and PDF.js.
+- **Playwright** (`e2e/*.spec.ts`) runs against a Vite server on port 4173. It creates documents, edits text inline, exports and re-parses PDFs with header/footer tokens, imports a generated PDF and checks that its vector pages survive export, instantiates templates, exercises merge/split/metadata/N-up/range validation, verifies PNG export, favorites and collections, manual version checkpoints, moves documents through the trash, restores a library backup, flags overflowing text, opens one document in two tabs and resolves the conflict, and checks the help centre, 404 recovery, and welcome tour. Fixtures are generated at runtime with pdf-lib; downloaded PDFs are inspected with pdf-lib and PDF.js.
 
-The Playwright configuration starts the dev server automatically and reuses an existing server outside CI. Install the Chromium binary once with `npx playwright install chromium`.
+`e2e/offline.spec.ts` needs the production build because service workers are not registered in dev. Run `npm run build` and set `E2E_MODE=preview`; the Playwright config then serves `dist` with `vite preview` instead of the dev server. CI runs it as its own job.
+
+The Playwright configuration starts the server automatically and reuses an existing server outside CI. Install the Chromium binary once with `npx playwright install chromium`.
 
 ## Extension points
 
