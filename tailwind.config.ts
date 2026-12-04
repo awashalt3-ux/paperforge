@@ -49,6 +49,11 @@ const config: Config = {
         canvas: "hsl(var(--canvas))",
         raised: "hsl(var(--surface-raised))",
         sunken: "hsl(var(--surface-sunken))",
+        success: "hsl(var(--success))",
+        warning: "hsl(var(--warning))",
+        info: "hsl(var(--info))",
+        // The forge teal is the brand mark only; the interface accent is cobalt.
+        brand: "#193b33",
         forge: {
           50: "#f0fdfa",
           100: "#ccfbf1",
@@ -67,13 +72,15 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xs: "calc(var(--radius) - 6px)",
         xl: "calc(var(--radius) + 2px)",
         "2xl": "calc(var(--radius) + 6px)",
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(12, 20, 18, 0.04)",
-        lift: "0 2px 4px rgba(12, 20, 18, 0.04), 0 14px 32px -16px rgba(12, 20, 18, 0.22)",
-        toolbar: "0 1px 2px rgba(12, 20, 18, 0.05), 0 10px 28px -12px rgba(12, 20, 18, 0.18)",
+        soft: "0 1px 2px rgba(9, 9, 12, 0.05)",
+        lift: "0 1px 2px rgba(9, 9, 12, 0.05), 0 12px 28px -14px rgba(9, 9, 12, 0.22)",
+        toolbar: "0 1px 2px rgba(9, 9, 12, 0.06), 0 8px 24px -12px rgba(9, 9, 12, 0.2)",
+        ring: "0 0 0 1px hsl(var(--border)), 0 1px 2px rgba(9, 9, 12, 0.04)",
       },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],

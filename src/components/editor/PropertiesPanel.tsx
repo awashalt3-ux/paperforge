@@ -85,9 +85,11 @@ function PanelSection({
   action?: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-border/60 px-3.5 py-3.5">
+    <section className="border-b border-border px-3.5 py-3">
       <div className="mb-2.5 flex items-center justify-between">
-        <h3 className="micro-label">{title}</h3>
+        <h3 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          {title}
+        </h3>
         {action}
       </div>
       {children}
@@ -177,7 +179,7 @@ function NumberInput({
         className="min-w-0 flex-1 bg-transparent text-right text-[11px] tabular-nums outline-none"
         aria-label={label}
       />
-      {suffix && <span className="shrink-0 text-[9px] text-muted-foreground/60">{suffix}</span>}
+      {suffix && <span className="shrink-0 text-[10px] text-muted-foreground/60">{suffix}</span>}
     </label>
   );
 }
@@ -217,7 +219,7 @@ function ColorInput({
           aria-label="Choose colour"
         />
       </label>
-      <span className="flex-1 truncate rounded-md border border-border/70 bg-muted/35 px-2 py-1 font-mono text-[9.5px] text-muted-foreground">
+      <span className="flex-1 truncate rounded-md border border-border/70 bg-muted/35 px-2 py-1 font-mono text-[10.5px] text-muted-foreground">
         {transparent ? "Transparent" : value}
       </span>
       {allowTransparent && !transparent && (
@@ -535,7 +537,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
                   : "Page"}
           </span>
           {allLocked && panelTab === "style" && (
-            <span className="rounded bg-muted px-1.5 py-0.5 text-[8.5px] font-medium uppercase tracking-wide text-muted-foreground">
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
               Locked
             </span>
           )}
@@ -597,11 +599,11 @@ export function PropertiesPanel({ className }: { className?: string }) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         {selected.length === 0 ? (
           <>
-            <PanelSection title="Page">
+            <PanelSection title="Page setup">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] text-muted-foreground">Page</span>
-                  <span className="text-[11px] font-medium tabular-nums">
+                  <span className="figure text-[11px] text-foreground">
                     {document.pages.findIndex((item) => item.id === page.id) + 1} of{" "}
                     {document.pages.length}
                   </span>
@@ -624,7 +626,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
                     suffix="pt"
                   />
                 </div>
-                <div className="flex items-center justify-between text-[9.5px] text-muted-foreground/70">
+                <div className="flex items-center justify-between text-[10.5px] text-muted-foreground/70">
                   <span>{getPresetLabel(page.width, page.height)}</span>
                   <span>
                     {Math.round(ptToMm(page.width))} × {Math.round(ptToMm(page.height))} mm
@@ -718,7 +720,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
                     className="h-8 text-[11.5px]"
                   />
                 </div>
-                <p className="text-[9.5px] leading-relaxed text-muted-foreground/65">
+                <p className="text-[10.5px] leading-relaxed text-muted-foreground/65">
                   These details are written into the PDF file when you export. Keywords and creator
                   can be edited in the export dialog.
                 </p>
@@ -726,11 +728,11 @@ export function PropertiesPanel({ className }: { className?: string }) {
             </PanelSection>
 
             <div className="px-3.5 py-4">
-              <div className="rounded-lg border border-dashed border-border/80 bg-muted/20 px-3 py-4 text-center">
-                <p className="text-[10.5px] font-medium text-foreground/75">Nothing selected</p>
-                <p className="mt-1 text-[9.5px] leading-relaxed text-muted-foreground/70">
-                  Click an element on the page to edit its content, position, and style. Use the
-                  layers below to reach hidden or locked elements.
+              <div className="rounded-lg border border-dashed border-border px-3 py-3.5 text-center">
+                <p className="text-[11px] font-medium text-foreground/80">Nothing selected</p>
+                <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
+                  Click an element to edit it. Use the layers list above to reach hidden or locked
+                  elements.
                 </p>
               </div>
               <ContextTip tips={tipsFor("editor")} className="mt-3" intervalMs={11000} />
@@ -933,7 +935,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
                   <ChevronsDown className="size-3.5" />
                 </IconAction>
               </div>
-              <p className="mt-2 text-[9px] leading-relaxed text-muted-foreground/65">
+              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground/65">
                 Elements higher in the stack paint above those below. Use the layers list to select
                 overlapping elements.
               </p>
@@ -944,11 +946,11 @@ export function PropertiesPanel({ className }: { className?: string }) {
         <PanelSection
           title="Layers"
           action={
-            <span className="text-[9px] text-muted-foreground/60">{page.elements.length}</span>
+            <span className="text-[10px] text-muted-foreground/60">{page.elements.length}</span>
           }
         >
           {page.elements.length === 0 ? (
-            <p className="rounded-md border border-dashed border-border/70 px-2.5 py-3 text-center text-[9.5px] text-muted-foreground/65">
+            <p className="rounded-md border border-dashed border-border/70 px-2.5 py-3 text-center text-[10.5px] text-muted-foreground/65">
               This page is empty. Add text or an image to begin.
             </p>
           ) : (
@@ -1006,7 +1008,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
                       onClick={() => setElementsLocked([element.id], !element.locked)}
                       className={cn(
                         "rounded p-1 text-muted-foreground/45 hover:bg-background/80 hover:text-foreground",
-                        element.locked && "text-forge-700 dark:text-forge-300",
+                        element.locked && "text-[hsl(var(--info))] dark:text-[hsl(var(--info))]",
                       )}
                       aria-label={element.locked ? "Unlock layer" : "Lock layer"}
                     >
@@ -1019,7 +1021,7 @@ export function PropertiesPanel({ className }: { className?: string }) {
           )}
         </PanelSection>
 
-        <div className="flex items-center justify-between px-3.5 py-3 text-[9px] text-muted-foreground/55">
+        <div className="flex items-center justify-between px-3.5 py-3 text-[10px] text-muted-foreground/55">
           <span className="flex items-center gap-1">
             <Layers3 className="size-3" />
             {page.elements.length} layer{page.elements.length === 1 ? "" : "s"}
@@ -1222,7 +1224,7 @@ function TextProperties({
             onCommit={(value) => onChange({ padding: value }, "padding")}
           />
         </div>
-        <p className="text-[9px] leading-relaxed text-muted-foreground/60">
+        <p className="text-[10px] leading-relaxed text-muted-foreground/60">
           <Bold className="mr-0.5 inline size-2.5" />
           Double-click the text on the page for quick inline editing. The box height grows to fit
           your text when you finish editing.
@@ -1387,7 +1389,7 @@ function ShapeProperties({
             onChange={(value) => onChange({ purpose: value ? "highlight" : "shape" }, "purpose")}
           />
         )}
-        <p className="text-[9px] leading-relaxed text-muted-foreground/60">
+        <p className="text-[10px] leading-relaxed text-muted-foreground/60">
           {element.purpose === "highlight"
             ? "Highlights blend with the content beneath when exported to PDF."
             : "Borders and fills are exported as true vector shapes."}
@@ -1512,7 +1514,7 @@ function TableProperties({
                         onChange={(event) => setCell(rowIndex, columnIndex, event.target.value)}
                         aria-label={`Cell ${rowIndex + 1}, ${columnIndex + 1}`}
                         className={cn(
-                          "h-6 w-full min-w-[46px] bg-transparent px-1 text-[9.5px] outline-none focus:bg-accent/40",
+                          "h-6 w-full min-w-[46px] bg-transparent px-1 text-[10.5px] outline-none focus:bg-accent/40",
                           rowIndex === 0 &&
                             element.headerRow &&
                             "font-semibold text-foreground/90",
@@ -1562,7 +1564,7 @@ function TableProperties({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <Label className="text-[9.5px] text-muted-foreground">Text</Label>
+            <Label className="text-[10.5px] text-muted-foreground">Text</Label>
             <ColorInput
               value={element.color}
               disabled={element.locked}
@@ -1570,7 +1572,7 @@ function TableProperties({
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[9.5px] text-muted-foreground">Border</Label>
+            <Label className="text-[10.5px] text-muted-foreground">Border</Label>
             <ColorInput
               value={element.borderColor}
               disabled={element.locked}
@@ -1578,7 +1580,7 @@ function TableProperties({
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[9.5px] text-muted-foreground">Header text</Label>
+            <Label className="text-[10.5px] text-muted-foreground">Header text</Label>
             <ColorInput
               value={element.headerColor}
               disabled={element.locked}
@@ -1586,7 +1588,7 @@ function TableProperties({
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[9.5px] text-muted-foreground">Header fill</Label>
+            <Label className="text-[10.5px] text-muted-foreground">Header fill</Label>
             <ColorInput
               value={element.headerBackground}
               allowTransparent

@@ -133,7 +133,7 @@ function SaveIndicator({
           type="button"
           onClick={onSave}
           className={cn(
-            "inline-flex h-5 items-center gap-1 rounded px-1 text-[9.5px] font-medium transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex h-5 items-center gap-1 rounded px-1 text-[10.5px] font-medium transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
             tone,
           )}
           aria-label="Save the document now"
@@ -1146,7 +1146,7 @@ export function EditorPage() {
       <div className="grid min-h-screen place-items-center bg-background px-6">
         <div className="flex flex-col items-center text-center animate-in-fade">
           <BrandMark size={40} />
-          <Loader2 className="mt-8 size-5 animate-spin text-forge-600 dark:text-forge-300" />
+          <Loader2 className="mt-8 size-5 animate-spin text-[hsl(var(--info))]" />
           <p className="mt-4 text-[12px] font-medium">Opening your document…</p>
           <p className="mt-1 text-[10.5px] text-muted-foreground">
             Restoring pages and imported sources from this browser.
@@ -1159,8 +1159,8 @@ export function EditorPage() {
   if (isMissing || !doc || doc.id !== routeId) {
     return (
       <div className="grid min-h-screen place-items-center bg-background px-6">
-        <div className="w-full max-w-md rounded-2xl border border-border/70 bg-card p-7 text-center shadow-soft animate-in-up">
-          <div className="mx-auto grid size-11 place-items-center rounded-xl bg-destructive/10 text-destructive ring-1 ring-destructive/15">
+        <div className="w-full max-w-md rounded-lg border border-border/70 bg-card p-7 text-center shadow-soft animate-in-up">
+          <div className="mx-auto grid size-11 place-items-center rounded-lg bg-destructive/10 text-destructive ring-1 ring-destructive/15">
             <AlertTriangle className="size-5" />
           </div>
           <h1 className="display mt-5 text-[28px] leading-tight">
@@ -1196,7 +1196,7 @@ export function EditorPage() {
 
   return (
     <div className="flex h-screen min-h-0 flex-col overflow-hidden bg-background">
-      <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border/70 bg-card/85 px-2.5 backdrop-blur">
+      <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-2.5">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon-sm" asChild className="shrink-0">
@@ -1230,7 +1230,7 @@ export function EditorPage() {
             className="h-6 w-full min-w-0 truncate rounded-md border border-transparent bg-transparent px-1 text-[12.5px] font-semibold tracking-[-0.015em] outline-none transition-colors hover:border-border/70 hover:bg-card/70 focus:border-input focus:bg-card focus:ring-2 focus:ring-ring/20"
             aria-label="Document title"
           />
-          <div className="flex items-center gap-1.5 px-1 text-[9.5px] text-muted-foreground/75">
+          <div className="flex items-center gap-1.5 px-1 text-[10.5px] text-muted-foreground/75">
             <SaveIndicator
               status={saveStatus}
               lastSavedAt={lastSavedAt}
@@ -1244,7 +1244,7 @@ export function EditorPage() {
             {editingText && (
               <>
                 <span className="text-border/80">·</span>
-                <span className="inline-flex items-center gap-1 text-forge-700 dark:text-forge-300">
+                <span className="inline-flex items-center gap-1 text-[hsl(var(--info))] dark:text-[hsl(var(--info))]">
                   <PencilLine className="size-2.5" />
                   Editing text
                 </span>
@@ -1387,7 +1387,7 @@ export function EditorPage() {
               <DropdownMenuItem onClick={() => void saveDocument(true)} className="gap-2">
                 <Save />
                 Save now
-                <span className="ml-auto font-mono text-[9px] text-muted-foreground/70">
+                <span className="ml-auto font-mono text-[10px] text-muted-foreground/70">
                   Ctrl S
                 </span>
               </DropdownMenuItem>
@@ -1398,7 +1398,7 @@ export function EditorPage() {
               <DropdownMenuItem onClick={() => setExportOpen(true)} className="gap-2">
                 <Download />
                 Export PDF
-                <span className="ml-auto font-mono text-[9px] text-muted-foreground/70">
+                <span className="ml-auto font-mono text-[10px] text-muted-foreground/70">
                   Ctrl ⇧ E
                 </span>
               </DropdownMenuItem>
@@ -1409,7 +1409,7 @@ export function EditorPage() {
               <DropdownMenuItem onClick={() => void handlePrint()} className="gap-2">
                 <Printer />
                 Print…
-                <span className="ml-auto font-mono text-[9px] text-muted-foreground/70">
+                <span className="ml-auto font-mono text-[10px] text-muted-foreground/70">
                   Ctrl P
                 </span>
               </DropdownMenuItem>
@@ -1470,7 +1470,7 @@ export function EditorPage() {
 
       <div className="relative flex min-h-0 flex-1">
         {!focusMode && leftPanelOpen && (
-          <aside className="hidden w-[228px] shrink-0 flex-col border-r border-border/70 bg-card/65 md:flex">
+          <aside className="hidden min-h-0 w-[228px] shrink-0 flex-col border-r border-border bg-card md:flex">
             <div className="flex h-10 shrink-0 items-center gap-0.5 border-b border-border/60 px-2 py-1.5">
               <button
                 type="button"
@@ -1523,15 +1523,15 @@ export function EditorPage() {
 
         {focusMode && (
           <div className="pointer-events-none absolute right-4 top-3 z-20">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/90 px-2.5 py-1 text-[9.5px] font-medium text-muted-foreground shadow-sm backdrop-blur">
-              <span className="size-1.5 rounded-full bg-forge-600 dark:bg-forge-300" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/90 px-2.5 py-1 text-[10.5px] font-medium text-muted-foreground shadow-sm backdrop-blur">
+              <span className="size-1.5 rounded-full bg-[hsl(var(--info))] dark:bg-[hsl(var(--info))]" />
               Focus mode
             </span>
           </div>
         )}
       </div>
 
-      <footer className="flex h-7 shrink-0 items-center gap-2 overflow-hidden border-t border-border/70 bg-card/80 px-2.5 text-[9.5px] text-muted-foreground/80 backdrop-blur">
+      <footer className="flex h-7 shrink-0 items-center gap-2 overflow-hidden border-t border-border bg-card px-2.5 text-[10.5px] text-muted-foreground/80 backdrop-blur">
         <span className="flex items-center gap-1">
           <ShieldCheck className="size-3 text-emerald-600 dark:text-emerald-400" />
           <span className="hidden sm:inline">Local only</span>
@@ -1639,7 +1639,7 @@ export function EditorPage() {
             </TooltipContent>
           </Tooltip>
           <span className="mx-1 h-3.5 w-px bg-border/70" />
-          <span className="font-mono text-[9px] tabular-nums text-muted-foreground/70">
+          <span className="font-mono text-[10px] tabular-nums text-muted-foreground/70">
             {zoomPercent}%
           </span>
         </div>
@@ -1702,7 +1702,7 @@ export function EditorPage() {
                       documentTitle={doc.title}
                     />
                   </div>
-                  <p className="text-center font-mono text-[9px] text-muted-foreground">
+                  <p className="text-center font-mono text-[10px] text-muted-foreground">
                     Page {index + 1} of {doc.pages.length}
                   </p>
                 </div>

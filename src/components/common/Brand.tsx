@@ -4,7 +4,7 @@ export function BrandMark({ className, size = 30 }: { className?: string; size?:
   return (
     <div
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-[9px] bg-[#193b33] text-[#e9f2ee] shadow-sm ring-1 ring-white/10",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-[8px] bg-brand text-[#eef4f1] ring-1 ring-black/10",
         className,
       )}
       style={{ width: size, height: size }}
@@ -25,7 +25,7 @@ export function BrandMark({ className, size = 30 }: { className?: string; size?:
         <path d="M14.5 3.5V8H19" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
         <path d="M8.25 12h7.5M8.25 15.5h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
-      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#78b7a5]/80" />
+      <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#6ea695]/80" />
     </div>
   );
 }
@@ -39,7 +39,7 @@ export function Brand({ compact = false, className }: { compact?: boolean; class
           <div className="text-[14.5px] font-semibold tracking-[-0.035em] text-foreground">
             paperforge
           </div>
-          <div className="mt-1 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground/80">
+          <div className="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             PDF Studio
           </div>
         </div>

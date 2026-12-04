@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="grid min-h-screen place-items-center bg-background p-6">
-        <div className="w-full max-w-md rounded-2xl border border-border/80 bg-card p-7 text-center shadow-lift">
+        <div className="w-full max-w-md rounded-lg border border-border/80 bg-card p-7 text-center shadow-lift">
           <div className="mx-auto grid size-11 place-items-center rounded-full bg-destructive/10 text-destructive">
             <AlertTriangle className="size-5" />
           </div>

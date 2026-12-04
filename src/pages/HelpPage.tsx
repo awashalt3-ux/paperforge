@@ -180,7 +180,7 @@ export function HelpPage() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search the guide, for example “export” or “trash”"
           aria-label="Search the help guide"
-          className="h-10 w-full rounded-xl border border-input bg-card pl-10 pr-3 text-[12.5px] outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-ring/50 focus:ring-2 focus:ring-ring/20"
+          className="h-10 w-full rounded-lg border border-input bg-card pl-10 pr-3 text-[12.5px] outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-ring/50 focus:ring-2 focus:ring-ring/20"
         />
       </div>
 
@@ -190,10 +190,10 @@ export function HelpPage() {
           return (
             <article
               key={section.id}
-              className="flex flex-col rounded-2xl border border-border/70 bg-card/65 p-5 transition-colors hover:border-foreground/15"
+              className="flex flex-col rounded-lg border border-border/70 bg-card/65 p-5 transition-colors hover:border-foreground/15"
             >
               <div className="flex items-center gap-2.5">
-                <span className="grid size-8 place-items-center rounded-lg bg-forge-600/10 text-forge-700 dark:bg-forge-300/10 dark:text-forge-300">
+                <span className="grid size-8 place-items-center rounded-lg bg-[hsl(var(--info))]/10 text-[hsl(var(--info))] dark:bg-[hsl(var(--info))]/10 dark:text-[hsl(var(--info))]">
                   <Icon className="size-4" />
                 </span>
                 <h2 className="text-[13px] font-semibold tracking-[-0.01em]">{section.title}</h2>
@@ -204,7 +204,7 @@ export function HelpPage() {
               <ol className="mt-3 space-y-1.5">
                 {section.steps.map((step, index) => (
                   <li key={step} className="flex gap-2 text-[11px] leading-relaxed text-foreground/80">
-                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-muted/70 font-mono text-[8.5px] text-muted-foreground">
+                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-muted/70 font-mono text-[10px] text-muted-foreground">
                       {index + 1}
                     </span>
                     <span>{step}</span>
@@ -214,7 +214,7 @@ export function HelpPage() {
               {section.link && (
                 <Link
                   to={section.link.to}
-                  className="mt-auto inline-flex items-center gap-1 pt-3.5 text-[11px] font-medium text-forge-700 transition-colors hover:text-forge-600 dark:text-forge-300"
+                  className="mt-auto inline-flex items-center gap-1 pt-3.5 text-[11px] font-medium text-[hsl(var(--info))] transition-colors hover:text-[hsl(var(--info))]"
                 >
                   {section.link.label}
                   <ArrowRight className="size-3" />
@@ -226,7 +226,7 @@ export function HelpPage() {
       </section>
 
       {sections.length === 0 && (
-        <div className="mt-8 rounded-2xl border border-dashed border-border/80 bg-card/40 px-6 py-12 text-center">
+        <div className="mt-8 rounded-lg border border-dashed border-border/80 bg-card/40 px-6 py-12 text-center">
           <HelpCircle className="mx-auto size-5 text-muted-foreground/60" />
           <p className="mt-3 text-[13px] font-medium">No guide section matches “{query}”.</p>
           <p className="mt-1 text-[11.5px] text-muted-foreground">
@@ -249,10 +249,10 @@ export function HelpPage() {
           {tips.map((tip) => (
             <div
               key={tip.id}
-              className="rounded-xl border border-forge-600/12 bg-forge-600/[0.04] p-3.5 dark:border-forge-300/12 dark:bg-forge-300/[0.045]"
+              className="rounded-lg border border-[hsl(var(--info))]/12 bg-[hsl(var(--info))]/[0.04] p-3.5 dark:border-[hsl(var(--info))]/12 dark:bg-[hsl(var(--info))]/[0.045]"
             >
               <div className="flex items-start gap-2">
-                <BookOpen className="mt-0.5 size-3.5 shrink-0 text-forge-700 dark:text-forge-300" />
+                <BookOpen className="mt-0.5 size-3.5 shrink-0 text-[hsl(var(--info))] dark:text-[hsl(var(--info))]" />
                 <div>
                   <p className="text-[11.5px] font-semibold">{tip.title}</p>
                   <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
@@ -263,7 +263,7 @@ export function HelpPage() {
                       {tip.keys.map((key) => (
                         <kbd
                           key={key}
-                          className="rounded border border-border/80 bg-card px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground"
+                          className="rounded border border-border/80 bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
                         >
                           {key}
                         </kbd>
@@ -278,13 +278,13 @@ export function HelpPage() {
       </section>
 
       <section className="mt-12 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="rounded-2xl border border-border/70 bg-card/65 p-5 sm:p-6">
+        <div className="rounded-lg border border-border/70 bg-card/65 p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <Keyboard className="size-4 text-forge-700 dark:text-forge-300" />
+            <Keyboard className="size-4 text-[hsl(var(--info))] dark:text-[hsl(var(--info))]" />
             <h2 className="text-[14px] font-semibold">Keyboard shortcuts</h2>
           </div>
           <p className="mt-1 text-[11.5px] text-muted-foreground">
-            Use <kbd className="rounded border border-border/80 bg-muted/60 px-1 font-mono text-[9px]">{modifier}</kbd>{" "}
+            Use <kbd className="rounded border border-border/80 bg-muted/60 px-1 font-mono text-[10px]">{modifier}</kbd>{" "}
             in place of Ctrl on macOS.
           </p>
           <div className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -304,7 +304,7 @@ export function HelpPage() {
                             {index > 0 && (
                               <span className="text-[8px] text-muted-foreground/45">+</span>
                             )}
-                            <kbd className="inline-flex h-5 min-w-[20px] items-center justify-center rounded border border-border/90 bg-muted/55 px-1.5 font-mono text-[9.5px] text-foreground/75">
+                            <kbd className="inline-flex h-5 min-w-[20px] items-center justify-center rounded border border-border/90 bg-muted/55 px-1.5 font-mono text-[10.5px] text-foreground/75">
                               {key}
                             </kbd>
                           </span>
@@ -319,7 +319,7 @@ export function HelpPage() {
         </div>
 
         <aside className="space-y-4">
-          <div className="overflow-hidden rounded-2xl border border-forge-900/10 bg-[#193b33] p-5 text-[#e9f2ee]">
+          <div className="overflow-hidden rounded-lg border border-forge-900/10 bg-[#193b33] p-5 text-[#e9f2ee]">
             <div className="flex items-center gap-2 text-[#8cc7b8]">
               <ShieldCheck className="size-4" />
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em]">Local only</p>
@@ -336,7 +336,7 @@ export function HelpPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-5">
+          <div className="rounded-lg border border-border/70 bg-card/60 p-5">
             <div className="flex items-center gap-2">
               <LifeBuoy className="size-4 text-muted-foreground" />
               <p className="micro-label">Troubleshooting</p>
@@ -361,7 +361,7 @@ export function HelpPage() {
             </Button>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/45 p-5 text-[10px] leading-relaxed text-muted-foreground">
+          <div className="rounded-lg border border-border/70 bg-card/45 p-5 text-[10px] leading-relaxed text-muted-foreground">
             <p className="font-medium text-foreground/80">Open source</p>
             <p className="mt-1">
               Paperforge is a local-first studio you can read, fork, and self-host. Bring your own

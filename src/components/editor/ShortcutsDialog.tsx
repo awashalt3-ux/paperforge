@@ -10,7 +10,7 @@ import { useUIStore } from "@/store/uiStore";
 
 function Key({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex h-5 min-w-[20px] items-center justify-center rounded border border-border/90 bg-muted/55 px-1.5 font-mono text-[9.5px] font-medium text-foreground/75 shadow-[inset_0_-1px_0_rgba(15,23,20,0.08)]">
+    <kbd className="inline-flex h-5 min-w-[20px] items-center justify-center rounded border border-border/90 bg-muted/55 px-1.5 font-mono text-[10.5px] font-medium text-foreground/75 shadow-[inset_0_-1px_0_rgba(15,23,20,0.08)]">
       {children}
     </kbd>
   );

@@ -13,7 +13,7 @@ test.describe("PDF tools", () => {
     });
 
     await page.goto("/tools");
-    await expect(page.getByRole("heading", { name: "Eleven precise tools." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "PDF tools", level: 1 })).toBeVisible();
 
     await page.locator('input[type="file"]').setInputFiles([first, second]);
     await expect(page.getByText("merge-a.pdf")).toBeVisible();

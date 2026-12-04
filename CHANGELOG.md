@@ -22,10 +22,28 @@ All notable changes to Paperforge are documented here. The format follows
 
 ### Changed
 
+- **Interface redesign.** The warm stationery palette was replaced with a neutral precision
+  interface: neutral paper/graphite surfaces, hairline borders, 8 px radii, one cobalt accent for
+  selection and focus, near-black primary actions, and a single strong call to action per screen.
+  Dashboard, templates, tools, settings, the editor chrome, and every dialog were rebuilt around it;
+  micro-labels were raised to a legible 10–11 px, section titles switched from all-caps to sentence
+  case, and duplicated headings, stats, and CTAs were removed.
 - Project imports now de-duplicate titles against the whole workspace ("Invoice (2)") instead of
   checking a document id that had already been regenerated, which never matched.
 - Form labels in the text inspector and header/footer settings are associated with their controls.
 - Template creation helpers are no longer named `useTemplate`, which misled the hook rules.
+
+### Fixed
+
+- The sidebar storage summary said "1 documents · 1 pages"; counts now agree with their nouns.
+- Command palette action icons were all the same document glyph; each action now has its own icon,
+  and the palette search field no longer draws a full-width focus ring.
+- Page-size and orientation choices in the create dialog showed empty boxes because their glyphs
+  used an unsupported `border-current/<alpha>` utility.
+- Template cards no longer sit category badges on top of the page preview.
+- The welcome card no longer wraps its heading into a narrow column on phones.
+- The layers panel empty state pointed at layers "below" it; the inspector now points at the
+  layers list above.
 
 ### Planned
 

@@ -82,12 +82,12 @@ export function DocumentThumbnail({
     return (
       <div
         className={cn(
-          "flex items-center justify-center rounded-sm bg-white paper-shadow",
+          "shimmer flex items-center justify-center rounded-[2px] bg-white",
           className,
         )}
         style={{ width: maxWidth * 0.72, height: Math.min(maxHeight, maxWidth * 1.3) }}
       >
-        <Loader2 className="size-4 animate-spin text-muted-foreground/40" />
+        <Loader2 className="size-4 animate-spin text-muted-foreground/30" />
       </div>
     );
   }
@@ -95,13 +95,13 @@ export function DocumentThumbnail({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-sm border border-dashed border-border bg-white/70 text-muted-foreground",
+        "flex flex-col items-center justify-center gap-1.5 rounded-[2px] border border-border bg-white text-muted-foreground",
         className,
       )}
       style={{ width: maxWidth * 0.72, height: Math.min(maxHeight, maxWidth * 1.3) }}
     >
-      <FileText className="size-5 opacity-40" />
-      <span className="text-[9px] font-medium uppercase tracking-widest opacity-50">Blank</span>
+      <FileText className="size-4 opacity-30" />
+      <span className="text-[8px] font-medium uppercase tracking-[0.12em] opacity-40">Blank</span>
     </div>
   );
 }

@@ -169,7 +169,7 @@ export function SignatureDialog({ open, onOpenChange, onCapture }: SignatureDial
       <DialogContent className="max-w-[680px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <PenLine className="size-4 text-forge-600 dark:text-forge-300" />
+            <PenLine className="size-4 text-[hsl(var(--info))]" />
             Draw a signature
           </DialogTitle>
           <DialogDescription>
@@ -179,7 +179,7 @@ export function SignatureDialog({ open, onOpenChange, onCapture }: SignatureDial
         </DialogHeader>
 
         <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
-          <div className="relative overflow-hidden rounded-xl border border-dashed border-border bg-white">
+          <div className="relative overflow-hidden rounded-lg border border-dashed border-border bg-white">
             <canvas
               ref={canvasRef}
               width={720}

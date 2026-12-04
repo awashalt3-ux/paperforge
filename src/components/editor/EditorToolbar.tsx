@@ -56,8 +56,8 @@ function ToolButton({
           onClick={onClick}
           aria-label={label}
           className={cn(
-            "rounded-md text-muted-foreground",
-            active && "text-foreground shadow-sm ring-1 ring-border/70",
+            "rounded-md text-muted-foreground hover:text-foreground",
+            active && "bg-secondary text-foreground",
           )}
         >
           {children}
@@ -134,14 +134,14 @@ export function EditorToolbar({
         <PenTool />
       </ToolButton>
       <div className="ml-auto hidden items-center gap-1.5 pr-1 text-[10px] text-muted-foreground/80 lg:flex">
-        <kbd className="rounded border border-border/80 bg-muted/60 px-1.5 py-0.5 font-mono text-[9px]">
+        <kbd className="rounded border border-border/80 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px]">
           V
         </kbd>
         select
         <span className="mx-1 text-border">·</span>
         Double-click text to edit
         <span className="mx-1 text-border">·</span>
-        <kbd className="rounded border border-border/80 bg-muted/60 px-1.5 py-0.5 font-mono text-[9px]">
+        <kbd className="rounded border border-border/80 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px]">
           ?
         </kbd>
         shortcuts

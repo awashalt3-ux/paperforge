@@ -713,26 +713,25 @@ export function ToolsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1380px] px-5 pb-20 pt-8 sm:px-8 lg:px-10">
-      <header className="flex flex-wrap items-end justify-between gap-5">
+      <header className="flex flex-wrap items-start justify-between gap-5">
         <div>
-          <p className="eyebrow">PDF tools</p>
-          <h1 className="display mt-2 text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">
-            Eleven precise tools.
+          <h1 className="display text-[27px] leading-none tracking-[-0.04em] sm:text-[30px]">
+            PDF tools
           </h1>
           <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
-            Every operation runs on this device. Nothing is uploaded, and each result can be opened
-            in the editor.
+            Merge, split, watermark, and impose pages. Every operation runs on this device and each
+            result can be opened in the editor.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/15 bg-emerald-500/[0.055] px-3 py-2 text-[10.5px] text-emerald-800 dark:text-emerald-300">
-          <ShieldCheck className="size-3.5" />
+        <div className="flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-[11px] text-muted-foreground">
+          <ShieldCheck className="size-3.5 text-[hsl(var(--success))]" />
           On-device processing
         </div>
       </header>
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-[330px_minmax(0,1fr)] lg:items-start">
-        <aside className="rounded-2xl border border-border/70 bg-card/55 p-2">
-          <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
+      <div className="mt-7 grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+        <aside className="rounded-lg border border-border bg-card p-1.5">
+          <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 lg:grid-cols-1">
             {TOOLS.map((item) => {
               const Icon = item.icon;
               const active = item.id === toolId;
@@ -742,30 +741,31 @@ export function ToolsPage() {
                   type="button"
                   onClick={() => setToolId(item.id)}
                   className={cn(
-                    "flex items-start gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors",
+                    "relative flex items-start gap-2.5 rounded-md px-2 py-2 text-left transition-colors",
                     active
-                      ? "bg-forge-600 text-white shadow-sm dark:bg-forge-300 dark:text-forge-950"
-                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                      ? "bg-secondary text-foreground"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
+                  {active && (
+                    <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-r-full bg-info" />
+                  )}
                   <span
                     className={cn(
-                      "mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg",
-                      active
-                        ? "bg-white/15 text-white dark:bg-forge-950/10 dark:text-forge-950"
-                        : "bg-muted/70 text-muted-foreground",
+                      "mt-px grid size-7 shrink-0 place-items-center rounded-md",
+                      active ? "bg-card text-foreground" : "bg-muted text-muted-foreground",
                     )}
                   >
                     <Icon className="size-3.5" strokeWidth={1.8} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[12px] font-semibold leading-tight">
+                    <span className="block text-[12px] font-medium leading-tight">
                       {item.short}
                     </span>
                     <span
                       className={cn(
-                        "mt-0.5 hidden text-[9.5px] leading-snug lg:block",
-                        active ? "text-white/70 dark:text-forge-950/65" : "text-muted-foreground",
+                        "mt-0.5 hidden text-[10.5px] leading-snug lg:block",
+                        active ? "text-muted-foreground" : "text-muted-foreground/85",
                       )}
                     >
                       {item.description}
@@ -775,31 +775,26 @@ export function ToolsPage() {
               );
             })}
           </div>
-          <div className="mt-2 hidden items-start gap-2 rounded-xl border border-forge-600/10 bg-forge-600/[0.04] p-3 text-[9.5px] leading-relaxed text-muted-foreground lg:flex">
-            <Sparkles className="mt-0.5 size-3.5 shrink-0 text-forge-600 dark:text-forge-300" />
-            Every operation uses pdf-lib and preserves vector content where the output format
-            allows it.
-          </div>
-          <ContextTip tips={tipsFor("tools")} className="mt-2 hidden lg:flex" />
+          <ContextTip tips={tipsFor("tools")} className="mt-1.5 hidden lg:flex" />
         </aside>
 
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card/70">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border/70 bg-card/70 p-5 sm:px-6">
+        <section className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-4 py-3.5 sm:px-5">
             <div>
               <div className="flex items-center gap-2">
-                <ToolIcon className="size-4 text-forge-700 dark:text-forge-300" />
-                <h2 className="text-[16px] font-semibold tracking-[-0.02em]">{tool.title}</h2>
+                <ToolIcon className="size-4 text-muted-foreground" />
+                <h2 className="text-[14px] font-semibold tracking-[-0.015em]">{tool.title}</h2>
               </div>
               <p className="mt-1 max-w-xl text-[11.5px] leading-relaxed text-muted-foreground">
                 {tool.description}
               </p>
             </div>
-            <span className="rounded-md border border-border/70 bg-muted/40 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+            <span className="rounded border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
               PDF · {tool.multiple ? "Multiple files" : "One file"}
             </span>
           </div>
 
-          <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+          <div className="grid gap-6 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
             <div className="space-y-5">
             <input
               ref={fileInputRef}
@@ -825,9 +820,9 @@ export function ToolsPage() {
                   void addFiles(event.dataTransfer.files);
                 }}
                 className={cn(
-                  "flex min-h-[180px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-8 text-center transition-colors",
+                  "flex min-h-[180px] w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-8 text-center transition-colors",
                   dragOver
-                    ? "border-forge-600/60 bg-forge-600/[0.055]"
+                    ? "border-[hsl(var(--info))]/60 bg-[hsl(var(--info))]/[0.055]"
                     : "border-border bg-muted/20 hover:border-foreground/20 hover:bg-muted/35",
                 )}
               >
@@ -905,7 +900,7 @@ export function ToolsPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[11.5px] font-medium">{input.name}</p>
-                        <p className="text-[9.5px] text-muted-foreground">
+                        <p className="text-[10.5px] text-muted-foreground">
                           {formatBytes(input.size)}
                           {input.pageCount ? ` · ${input.pageCount} page${input.pageCount === 1 ? "" : "s"}` : ""}
                         </p>
@@ -947,11 +942,11 @@ export function ToolsPage() {
               </div>
             )}
 
-            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+            <div className="border-t border-border pt-3.5">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 Workflow
               </p>
-              <ol className="mt-2 space-y-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+              <ol className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-muted-foreground">
                 <li>1. Add the source files and set their order.</li>
                 <li>2. Adjust the {tool.short.toLowerCase()} options.</li>
                 <li>3. Run the tool, then download or open the result in the editor.</li>
@@ -959,13 +954,10 @@ export function ToolsPage() {
             </div>
             </div>
 
-            <aside className="space-y-5 lg:rounded-xl lg:border lg:border-border/60 lg:bg-muted/10 lg:p-4">
+            <aside className="space-y-4 lg:pl-5">
             <div className="hidden items-center gap-2 lg:flex">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 Options
-              </span>
-              <span className="ml-auto font-mono text-[9px] text-muted-foreground/60">
-                {tool.short.toLowerCase()}
               </span>
             </div>
 
@@ -980,7 +972,7 @@ export function ToolsPage() {
                     placeholder="merged"
                   />
                 </div>
-                <div className="rounded-lg border border-border/60 bg-muted/20 p-3 text-[10px] leading-relaxed text-muted-foreground">
+                <div className="text-[11px] leading-relaxed text-muted-foreground">
                   Files are merged from top to bottom. Use the arrows to change the order before
                   running.
                 </div>
@@ -1576,7 +1568,7 @@ export function ToolsPage() {
             </div>
 
             {results.length > 0 && (
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-4">
+              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.04] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="size-4 text-emerald-600" />
@@ -1609,11 +1601,11 @@ export function ToolsPage() {
                       key={result.id}
                       className="flex flex-wrap items-center gap-2 rounded-lg border border-border/70 bg-card/80 px-3 py-2"
                     >
-                      <FileText className="size-3.5 shrink-0 text-forge-700 dark:text-forge-300" />
+                      <FileText className="size-3.5 shrink-0 text-[hsl(var(--info))] dark:text-[hsl(var(--info))]" />
                       <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium">
                         {result.name}
                       </span>
-                      <span className="text-[9.5px] text-muted-foreground">
+                      <span className="text-[10.5px] text-muted-foreground">
                         {result.pageCount} page{result.pageCount === 1 ? "" : "s"}
                         {result.pageNumbers
                           ? ` · ${result.pageNumbers.join(", ")}`

@@ -37,7 +37,7 @@ export function NotFoundPage() {
     <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-[760px] flex-col justify-center px-5 pb-24 pt-10 sm:px-7">
       <div className="rounded-lg border border-border/70 bg-card p-6 sm:p-8">
         <p className="font-mono text-[11px] text-muted-foreground">404</p>
-        <h1 className="mt-2 text-[24px] font-semibold tracking-[-0.03em]">Page not found</h1>
+        <h1 className="display mt-2 text-[26px] leading-none tracking-[-0.04em]">Page not found</h1>
         <p className="mt-1.5 max-w-md text-[12px] leading-relaxed text-muted-foreground">
           The address <code className="rounded bg-muted px-1 py-0.5 text-[10.5px]">{requestedPath}</code>{" "}
           does not match a document, template or tool. Your documents are still on this device.
@@ -50,7 +50,7 @@ export function NotFoundPage() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search your documents"
             aria-label="Search your documents"
-            className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 text-[12px] outline-none focus:ring-2 focus:ring-ring/30"
+            className="h-8 w-full rounded-md border border-input bg-card pl-8 pr-3 text-[12px] outline-none focus:ring-2 focus:ring-ring/30"
           />
         </div>
         {query.trim() && (
@@ -65,7 +65,7 @@ export function NotFoundPage() {
                 >
                   <FileText className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate text-[11.5px]">{document.title}</span>
-                  <span className="shrink-0 text-[9.5px] text-muted-foreground">
+                  <span className="shrink-0 text-[10.5px] text-muted-foreground">
                     {formatRelativeDate(document.updatedAt)}
                   </span>
                 </button>

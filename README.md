@@ -48,7 +48,7 @@ A local-first, open-source PDF studio for designing, editing, and processing doc
 - **Local-first persistence** — Dexie/IndexedDB schema v3 with a soft migration, autosave every 500 ms, document thumbnails, restore-on-open, storage statistics, and reset controls. **Library backup and restore** writes all active documents, assets, and collections to a single file and brings them back under fresh IDs.
 - **Onboarding and help** — an opt-in welcome tour, a searchable `/help` guide, contextual tips, and a quick-help dialog from the sidebar.
 - **A 404 that helps** — unknown routes render a styled recovery page with document search, recent documents, destination cards, and create/import shortcuts.
-- **Atelier interface** — graphite and porcelain chrome around a warm paper canvas, a modern forge-teal accent, Inter for the interface with JetBrains Mono for figures, real neutral dark mode, 150–220 ms motion, reduced-motion support, and desktop-first responsive layouts.
+- **Precision interface** — neutral graphite and paper surfaces, hairline borders, one cobalt accent reserved for selection and focus, and near-black primary actions. Inter for the interface with JetBrains Mono for figures, tabular numbers, a real neutral dark mode, 150–220 ms motion, reduced-motion support, and desktop-first responsive layouts. The brand mark keeps the forge green inside the product chrome.
 - **Installable** — a web app manifest makes Paperforge installable as a standalone app.
 
 ## Requirements

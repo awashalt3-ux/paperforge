@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   ChevronUp,
   Copy,
@@ -32,7 +32,7 @@ function PageMeta({ page }: { page: PaperPage }) {
   const preset = getPresetLabel(page.width, page.height);
   const orientation = page.width > page.height ? "Landscape" : "Portrait";
   return (
-    <span className="text-[9px] text-muted-foreground/80">
+    <span className="text-[10px] text-muted-foreground/80">
       {preset} · {orientation}
     </span>
   );
@@ -59,10 +59,6 @@ export function PageSidebar({
   const [dropIndex, setDropIndex] = useState<number | null>(null);
 
   const pages = document?.pages ?? [];
-  const activeIndex = useMemo(
-    () => pages.findIndex((page) => page.id === activePageId),
-    [pages, activePageId],
-  );
 
   if (!document) return null;
 
@@ -118,15 +114,15 @@ export function PageSidebar({
   return (
     <aside
       className={cn(
-        "flex h-full w-[184px] shrink-0 flex-col border-r border-border/70 bg-sidebar/70 backdrop-blur-sm",
+        "flex min-h-0 w-[184px] min-w-0 flex-1 flex-col border-r border-border bg-sidebar",
         className,
       )}
       aria-label="Document pages"
     >
-      {showHeader && <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/60 px-3">
+      {showHeader && <div className="flex h-11 shrink-0 items-center justify-between border-b border-border px-3">
         <div className="flex items-baseline gap-1.5">
           <span className="text-[11px] font-semibold tracking-[-0.01em]">Pages</span>
-          <span className="text-[9.5px] text-muted-foreground">{pages.length}</span>
+          <span className="text-[10.5px] text-muted-foreground">{pages.length}</span>
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -175,9 +171,9 @@ export function PageSidebar({
                 className={cn(
                   "group relative rounded-lg border p-1.5 transition-colors",
                   isActive
-                    ? "border-forge-600/45 bg-card shadow-sm dark:border-forge-300/40"
+                    ? "border-[hsl(var(--info))]/45 bg-card shadow-sm dark:border-[hsl(var(--info))]/40"
                     : "border-transparent hover:border-border/80 hover:bg-card/55",
-                  isDropTarget && "border-forge-500 ring-2 ring-forge-500/25",
+                  isDropTarget && "border-[hsl(var(--info))] ring-2 ring-[hsl(var(--info))]/25",
                 )}
               >
                 <button
@@ -192,7 +188,7 @@ export function PageSidebar({
                       className={cn(
                         "overflow-hidden rounded-[2px] bg-white ring-1 transition-shadow",
                         isActive
-                          ? "ring-forge-600/50 paper-shadow"
+                          ? "ring-[hsl(var(--info))]/50 paper-shadow"
                           : "ring-black/5 group-hover:shadow-sm",
                       )}
                     >
@@ -266,7 +262,7 @@ export function PageSidebar({
                 </div>
                 <div className="mt-0.5 flex items-center justify-between px-0.5">
                   <PageMeta page={page} />
-                  <span className="text-[8.5px] text-muted-foreground/55">
+                  <span className="text-[10px] text-muted-foreground/55">
                     {Math.round(ptToMm(page.width))}×{Math.round(ptToMm(page.height))}
                   </span>
                 </div>
@@ -276,21 +272,16 @@ export function PageSidebar({
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-border/60 p-2.5">
+      <div className="shrink-0 border-t border-border p-2">
         <Button
           variant="outline"
           size="sm"
           onClick={handleAddPage}
-          className="h-8 w-full justify-center gap-1.5 bg-card/60 text-[11px]"
+          className="h-7 w-full justify-center gap-1.5 bg-card text-[11px]"
         >
           <Plus className="size-3.5" />
           Add page
         </Button>
-        {activeIndex >= 0 && (
-          <p className="mt-2 text-center text-[9px] text-muted-foreground/65">
-            Page {activeIndex + 1} of {pages.length} selected
-          </p>
-        )}
       </div>
     </aside>
   );

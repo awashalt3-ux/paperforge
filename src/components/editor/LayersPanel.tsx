@@ -167,7 +167,7 @@ export function LayersPanel() {
                           {element.name || elementDisplayName(element)}
                         </span>
                         {element.type === "text" && element.text.trim() && (
-                          <span className="block truncate text-[9px] text-muted-foreground/70">
+                          <span className="block truncate text-[10px] text-muted-foreground/70">
                             {element.text.trim()}
                           </span>
                         )}
@@ -206,7 +206,7 @@ export function LayersPanel() {
         )}
       </div>
 
-      <div className="shrink-0 border-t border-border/70 px-3 py-2 text-[9.5px] leading-relaxed text-muted-foreground/70">
+      <div className="shrink-0 border-t border-border/70 px-3 py-2 text-[10.5px] leading-relaxed text-muted-foreground/70">
         The top of the list is in front. Drag to reorder, double-click to rename.
       </div>
     </div>

@@ -37,7 +37,7 @@ export function HelpDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[85vh] max-w-[620px] overflow-y-auto">
         <DialogHeader>
-          <div className="mb-2 grid size-10 place-items-center rounded-xl bg-forge-600/10 text-forge-700 dark:bg-forge-300/10 dark:text-forge-300">
+          <div className="mb-2 grid size-10 place-items-center rounded-lg bg-[hsl(var(--info))]/10 text-[hsl(var(--info))] dark:bg-[hsl(var(--info))]/10 dark:text-[hsl(var(--info))]">
             <LifeBuoy className="size-5" />
           </div>
           <DialogTitle>Quick help</DialogTitle>
@@ -50,9 +50,9 @@ export function HelpDialog() {
           {QUICK_HELP.map((item, index) => (
             <div
               key={item.title}
-              className="flex gap-3 rounded-xl border border-border/70 bg-muted/20 px-3.5 py-3"
+              className="flex gap-3 rounded-lg border border-border/70 bg-muted/20 px-3.5 py-3"
             >
-              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-forge-600/10 font-mono text-[9px] font-semibold text-forge-700 dark:bg-forge-300/12 dark:text-forge-300">
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[hsl(var(--info))]/10 font-mono text-[10px] font-semibold text-[hsl(var(--info))] dark:bg-[hsl(var(--info))]/12 dark:text-[hsl(var(--info))]">
                 {index + 1}
               </span>
               <div className="min-w-0">
@@ -69,7 +69,7 @@ export function HelpDialog() {
           {tips.map((tip) => (
             <div
               key={tip.id}
-              className="rounded-xl border border-forge-600/12 bg-forge-600/[0.045] px-3.5 py-2.5 dark:border-forge-300/12 dark:bg-forge-300/[0.05]"
+              className="rounded-lg border border-[hsl(var(--info))]/12 bg-[hsl(var(--info))]/[0.045] px-3.5 py-2.5 dark:border-[hsl(var(--info))]/12 dark:bg-[hsl(var(--info))]/[0.05]"
             >
               <p className="text-[11px] font-semibold text-foreground/85">{tip.title}</p>
               <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">{tip.body}</p>

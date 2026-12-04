@@ -98,7 +98,7 @@ export function CreateDocumentDialog() {
     <Dialog open={open} onOpenChange={(next) => !creating && setOpen(next)}>
       <DialogContent className="max-w-[520px]">
         <DialogHeader>
-          <div className="mb-2 grid size-10 place-items-center rounded-xl bg-forge-600/10 text-forge-700 dark:text-forge-300">
+          <div className="mb-2 grid size-10 place-items-center rounded-lg bg-[hsl(var(--info))]/10 text-[hsl(var(--info))] dark:text-[hsl(var(--info))]">
             <FilePlus2 className="size-5" />
           </div>
           <DialogTitle>Create a blank PDF</DialogTitle>
@@ -132,26 +132,27 @@ export function CreateDocumentDialog() {
                   type="button"
                   onClick={() => setPreset(option.id)}
                   className={cn(
-                    "flex min-h-[82px] flex-col items-center justify-center gap-1 rounded-lg border px-2 py-3 text-center transition-all",
+                    "flex min-h-[82px] flex-col items-center justify-center gap-1 rounded-lg border px-2 py-3 text-center transition-colors",
                     preset === option.id
-                      ? "border-primary/50 bg-forge-600/[0.06] shadow-[inset_0_0_0_1px_hsl(var(--primary)/.2)]"
-                      : "border-border bg-card hover:border-foreground/15 hover:bg-accent/40",
+                      ? "border-[hsl(var(--info))]/60 bg-[hsl(var(--info))]/[0.06] shadow-[inset_0_0_0_1px_hsl(var(--info)/0.18)]"
+                      : "border-border bg-card hover:border-ring/40 hover:bg-accent/60",
                   )}
                 >
-                  <div
+                  <span
                     className={cn(
-                      "mb-1 border border-current/30",
+                      "mb-1 block rounded-[1px] border",
                       option.id === "a4" && "h-6 w-[17px]",
                       option.id === "a5" && "h-6 w-[21px]",
                       option.id === "letter" && "h-6 w-[19px]",
                       option.id === "custom" && "size-5 rounded-sm border-dashed",
                       preset === option.id
-                        ? "border-forge-700/50 text-forge-700 dark:text-forge-300"
-                        : "text-muted-foreground",
+                        ? "border-[hsl(var(--info))]/70 bg-[hsl(var(--info))]/10"
+                        : "border-muted-foreground/40 bg-muted/50",
                     )}
+                    aria-hidden="true"
                   />
                   <span className="text-[11px] font-semibold">{option.label}</span>
-                  <span className="text-[8.5px] text-muted-foreground">{option.dimensions}</span>
+                  <span className="text-[10px] text-muted-foreground">{option.dimensions}</span>
                 </button>
               ))}
             </div>
@@ -190,17 +191,18 @@ export function CreateDocumentDialog() {
                     type="button"
                     onClick={() => setOrientation(value)}
                     className={cn(
-                      "flex items-center justify-center gap-2 rounded-lg border py-2.5 text-[11.5px] font-medium capitalize transition-colors",
+                      "flex items-center justify-center gap-2 rounded-md border py-2 text-[11.5px] font-medium capitalize transition-colors",
                       orientation === value
-                        ? "border-primary/40 bg-forge-600/[0.06] text-forge-700 dark:text-forge-300"
-                        : "border-border bg-card text-muted-foreground hover:bg-accent/40",
+                        ? "border-[hsl(var(--info))]/60 bg-[hsl(var(--info))]/[0.06] text-[hsl(var(--info))]"
+                        : "border-border bg-card text-muted-foreground hover:bg-accent/60",
                     )}
                   >
                     <span
                       className={cn(
-                        "rounded-[2px] border border-current/40",
+                        "rounded-[1px] border border-current opacity-60",
                         value === "portrait" ? "h-4 w-3" : "h-3 w-4",
                       )}
+                      aria-hidden="true"
                     />
                     {value}
                   </button>

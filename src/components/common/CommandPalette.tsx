@@ -5,10 +5,14 @@ import {
   CornerDownLeft,
   FileDown,
   FileText,
+  HelpCircle,
   History,
+  Keyboard,
   Maximize2,
+  Plus,
   Search,
   Star,
+  Upload,
   X,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -92,7 +96,7 @@ export function CommandPalette() {
         label: "Create a new document",
         hint: "Blank document",
         group: "Actions",
-        icon: FileText,
+        icon: Plus,
         keywords: "new create blank document",
         run: () => {
           close();
@@ -104,7 +108,7 @@ export function CommandPalette() {
         label: "Import an existing PDF",
         hint: "Open in the editor",
         group: "Actions",
-        icon: FileText,
+        icon: Upload,
         keywords: "import upload open existing",
         run: () => {
           close();
@@ -116,7 +120,7 @@ export function CommandPalette() {
         label: "Open the help guide",
         hint: "Tips, shortcuts and troubleshooting",
         group: "Actions",
-        icon: FileText,
+        icon: HelpCircle,
         keywords: "help guide tips documentation support shortcuts",
         run: () => go("/help"),
       },
@@ -125,7 +129,7 @@ export function CommandPalette() {
         label: "Show keyboard shortcuts",
         hint: "Every shortcut in one place",
         group: "Actions",
-        icon: FileText,
+        icon: Keyboard,
         keywords: "keyboard shortcuts keys hotkeys",
         run: () => {
           close();
@@ -332,7 +336,7 @@ export function CommandPalette() {
             onKeyDown={onListKeyDown}
             placeholder="Search documents, pages, tools…"
             aria-label="Search documents, tools and actions"
-            className="h-14 w-full bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground/60"
+            className="h-14 w-full bg-transparent text-[13.5px] text-foreground outline-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/60"
           />
           {query ? (
             <button
@@ -344,7 +348,7 @@ export function CommandPalette() {
               <X className="size-3.5" />
             </button>
           ) : (
-            <kbd className="hidden shrink-0 rounded border border-border/90 bg-muted/50 px-1.5 py-0.5 font-mono text-[9.5px] text-muted-foreground sm:block">
+            <kbd className="hidden shrink-0 rounded border border-border/90 bg-muted/50 px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground sm:block">
               Ctrl K
             </kbd>
           )}
@@ -367,7 +371,7 @@ export function CommandPalette() {
               return (
                 <div key={item.id}>
                   {showGroup && (
-                    <p className="px-2.5 pb-1 pt-2.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/70">
+                    <p className="px-2.5 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/70">
                       {item.group}
                     </p>
                   )}
@@ -385,7 +389,7 @@ export function CommandPalette() {
                       className={cn(
                         "grid size-7 shrink-0 place-items-center rounded-md",
                         active
-                          ? "bg-forge-600/10 text-forge-700 dark:bg-forge-300/15 dark:text-forge-200"
+                          ? "bg-[hsl(var(--info))]/10 text-[hsl(var(--info))] dark:bg-[hsl(var(--info))]/15 dark:text-[hsl(var(--info))]"
                           : "bg-muted/70 text-muted-foreground",
                       )}
                     >
@@ -416,16 +420,16 @@ export function CommandPalette() {
         <div className="flex items-center justify-between gap-3 border-t border-border/70 bg-muted/25 px-3.5 py-2 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="rounded border border-border/80 bg-card px-1 py-0.5 font-mono text-[9px]">↑</kbd>
-              <kbd className="rounded border border-border/80 bg-card px-1 py-0.5 font-mono text-[9px]">↓</kbd>
+              <kbd className="rounded border border-border/80 bg-card px-1 py-0.5 font-mono text-[10px]">↑</kbd>
+              <kbd className="rounded border border-border/80 bg-card px-1 py-0.5 font-mono text-[10px]">↓</kbd>
               navigate
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="rounded border border-border/80 bg-card px-1 py-0.5 font-mono text-[9px]">↵</kbd>
+              <kbd className="rounded border border-border/80 bg-card px-1 py-0.5 font-mono text-[10px]">↵</kbd>
               open
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="rounded border border-border/80 bg-card px-1 py-0.5 font-mono text-[9px]">esc</kbd>
+              <kbd className="rounded border border-border/80 bg-card px-1 py-0.5 font-mono text-[10px]">esc</kbd>
               close
             </span>
           </span>

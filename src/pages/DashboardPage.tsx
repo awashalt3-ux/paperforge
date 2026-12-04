@@ -144,23 +144,17 @@ function TemplateStrip() {
   };
 
   return (
-    <section className="mt-10">
-      <div className="mb-3 flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Start from a template</h2>
-          <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-            Structured layouts you can edit immediately.
-          </p>
-        </div>
-        <Button variant="ghost" size="sm" asChild className="hidden text-muted-foreground sm:flex">
-          <Link to="/templates">
-            Browse all
-            <ArrowRight className="size-3.5" />
+    <section className="mt-8">
+      <SectionHeader
+        title="Start from a template"
+        action={
+          <Link to="/templates" className="inline-flex items-center gap-1 hover:text-foreground">
+            Browse all <ArrowRight className="size-3" />
           </Link>
-        </Button>
-      </div>
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {TEMPLATE_DEFINITIONS.slice(0, 4).map((template) => {
           const preview = getTemplatePreviewPage(template.id);
           if (!preview) return null;
@@ -168,23 +162,24 @@ function TemplateStrip() {
           return (
             <div
               key={template.id}
-              className="group flex flex-col overflow-hidden rounded-lg border border-border/70 bg-card transition-colors hover:border-foreground/20"
+              className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-ring/40"
             >
-              <div className="relative flex h-[132px] items-center justify-center overflow-hidden border-b border-border/60 bg-muted/30">
+              <div className="relative flex h-[126px] items-center justify-center overflow-hidden border-b border-border bg-sunken">
                 <div className="paper-shadow overflow-hidden rounded-[2px] bg-white transition-transform duration-200 group-hover:-translate-y-0.5">
                   <PagePreview page={preview} width={previewWidth} lazy={false} />
                 </div>
               </div>
-              <div className="flex flex-1 items-center gap-2 p-3">
+              <div className="flex flex-1 items-center gap-2 p-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[12px] font-medium">{template.title}</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">{template.category}</p>
+                  <p className="mt-0.5 text-[10.5px] text-muted-foreground">{template.category}</p>
                 </div>
                 <Button
                   size="xs"
-                  variant="soft"
+                  variant="outline"
                   disabled={creatingId !== null}
                   onClick={() => void createFromTemplate(template.id)}
+                  className="gap-1"
                 >
                   {creatingId === template.id ? (
                     <Loader2 className="size-3.5 animate-spin" />
@@ -208,6 +203,23 @@ const QUICK_TOOLS = [
   { id: "watermark", label: "Watermark", icon: Stamp },
   { id: "nup", label: "N-up", icon: Sparkles },
 ] as const;
+
+function SectionHeader({
+  title,
+  action,
+}: {
+  title: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-[13px] font-semibold tracking-[-0.01em]">{title}</h2>
+      {action !== undefined && (
+        <div className="text-[11px] text-muted-foreground">{action}</div>
+      )}
+    </div>
+  );
+}
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -401,32 +413,40 @@ export function DashboardPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 pt-7 sm:px-7 lg:px-9">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto w-full max-w-[1320px] px-5 pb-24 pt-8 sm:px-7 lg:px-9">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">Documents</p>
-          <h1 className="display mt-1.5 text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">
-            Your workspace
+          <h1 className="display text-[27px] leading-none tracking-[-0.04em] sm:text-[30px]">
+            Documents
           </h1>
-          <p className="mt-1 text-[12px] text-muted-foreground">
-            {documents.length} document{documents.length === 1 ? "" : "s"} · {pages} page
-            {pages === 1 ? "" : "s"} · saved on this device
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
+            <span className="figure text-foreground">{documents.length}</span>
+            {documents.length === 1 ? "document" : "documents"}
+            <span className="text-border">·</span>
+            <span className="figure text-foreground">{pages}</span>
+            {pages === 1 ? "page" : "pages"}
+            <span className="text-border">·</span>
+            saved on this device
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" className="h-8" onClick={() => openImportDialog(true)}>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className="h-8 sm:hidden"
+            onClick={() => openImportDialog(true)}
+          >
             <Upload className="size-4" />
-            Import PDF
+            Import
           </Button>
-          <Button className="h-8" onClick={() => openCreateDialog(true)}>
+          <Button className="h-8 sm:hidden" onClick={() => openCreateDialog(true)}>
             <Plus className="size-4" />
-            New document
+            New
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon-sm" className="h-8 w-8">
                 <MoreHorizontal className="size-4" />
-                <span className="sr-only">More document actions</span>
+                <span className="sr-only">More workspace actions</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -469,89 +489,65 @@ export function DashboardPage() {
         </div>
       </header>
 
-      <div className="mt-4">
+      <div className="mt-5">
         <WelcomeCard />
       </div>
 
       {recent.length > 0 && (
-        <section className="mt-6">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              Continue
-            </h2>
-            <span className="text-[10px] text-muted-foreground/60">Last opened documents</span>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3">
+        <section className="mt-7">
+          <SectionHeader title="Continue editing" action="Last opened" />
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {recent.map((document) => (
               <Link
                 key={document.id}
                 to={`/editor/${document.id}`}
-                className="group flex items-center gap-3 rounded-lg border border-border/70 bg-card px-3 py-2.5 transition-colors hover:border-foreground/20"
+                className="group flex items-center gap-3 rounded-lg border border-border bg-card p-2.5 transition-colors hover:border-ring/40"
               >
-                <div className="grid h-12 w-9 shrink-0 place-items-center overflow-hidden rounded border border-border/60 bg-muted/30">
+                <div className="grid h-12 w-9 shrink-0 place-items-center overflow-hidden rounded-[3px] border border-border bg-sunken">
                   <DocumentThumbnail summary={document} maxWidth={30} maxHeight={42} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     {document.favorite && (
-                      <Star className="size-2.5 shrink-0 fill-amber-400 text-amber-400" />
+                      <Star className="size-3 shrink-0 fill-warning text-warning" />
                     )}
                     <p className="truncate text-[12px] font-medium">{document.title}</p>
                   </div>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
-                    {formatRelativeDate(document.updatedAt)} · {document.pageCount}p
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {formatRelativeDate(document.updatedAt)} · {document.pageCount}{" "}
+                    {document.pageCount === 1 ? "page" : "pages"}
                   </p>
                 </div>
-                <ArrowRight className="size-3.5 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="size-3.5 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5" />
               </Link>
             ))}
           </div>
         </section>
       )}
 
-      <section className="mt-6 grid gap-2 rounded-lg border border-border/70 bg-card/45 p-3 sm:grid-cols-3">
-        {[
-          { label: "Documents", value: documents.length, icon: FileText },
-          { label: "Pages", value: pages, icon: LayoutList },
-          { label: "Favorites", value: favorites.length, icon: Star },
-        ].map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div key={stat.label} className="flex items-center gap-2.5 px-1">
-              <span className="grid size-7 place-items-center rounded-md bg-muted/60 text-muted-foreground">
-                <Icon className="size-3.5" />
-              </span>
-              <span className="font-mono text-[15px] font-medium tabular-nums">{stat.value}</span>
-              <span className="text-[10px] uppercase tracking-[0.07em] text-muted-foreground">
-                {stat.label}
-              </span>
-            </div>
-          );
-        })}
-      </section>
-
-      <section className="mt-6">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-            Quick tools
-          </h2>
-          <Link to="/tools" className="text-[10.5px] text-muted-foreground hover:text-foreground">
-            All 11 tools <ArrowRight className="inline size-3" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <section className="mt-7">
+        <SectionHeader
+          title="Tools"
+          action={
+            <Link to="/tools" className="inline-flex items-center gap-1 hover:text-foreground">
+              All 11 tools <ArrowRight className="size-3" />
+            </Link>
+          }
+        />
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {QUICK_TOOLS.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.id}
                 to={`/tools?tool=${item.id}`}
-                className="flex items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3 py-2.5 text-[11.5px] font-medium text-foreground/80 transition-colors hover:border-foreground/20 hover:text-foreground"
+                className="group flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-[12px] font-medium text-foreground/90 transition-colors hover:border-ring/40 hover:text-foreground"
               >
-                <span className="grid size-7 place-items-center rounded-md bg-primary/[0.08] text-primary">
+                <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground transition-colors group-hover:bg-[hsl(var(--info))]/10 group-hover:text-[hsl(var(--info))]">
                   <Icon className="size-3.5" />
                 </span>
                 {item.label}
+                <ArrowRight className="ml-auto size-3 text-muted-foreground/0 transition-all group-hover:text-muted-foreground/60" />
               </Link>
             );
           })}
@@ -563,7 +559,7 @@ export function DashboardPage() {
       <section className="mt-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
+            <h2 className="text-[15px] font-semibold tracking-[-0.015em]">
               {showingTrash
                 ? "Trash"
                 : activeCollection
@@ -572,10 +568,10 @@ export function DashboardPage() {
                     ? "Favorites"
                     : "Library"}
             </h2>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
               {showingTrash
                 ? `Kept for ${TRASH_RETENTION_DAYS} days before permanent removal.`
-                : `${visibleDocuments.length} document${visibleDocuments.length === 1 ? "" : "s"} shown`}
+                : `${visibleDocuments.length} ${visibleDocuments.length === 1 ? "document" : "documents"} shown`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -636,22 +632,22 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-1">
+        <div className="mt-3 flex flex-wrap items-center gap-1 rounded-md border border-border bg-card p-0.5">
           {filterChips.map((chip) => (
             <button
               key={chip.id}
               type="button"
               onClick={() => changeFilter(chip.id)}
               className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[11px] font-medium transition-colors",
+                "inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-[11.5px] font-medium transition-colors",
                 filter === chip.id
                   ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
               {chip.label}
               {chip.count !== undefined && (
-                <span className="font-mono text-[9px] text-muted-foreground/60">{chip.count}</span>
+                <span className="figure text-[10.5px] text-muted-foreground/70">{chip.count}</span>
               )}
             </button>
           ))}
@@ -664,10 +660,10 @@ export function DashboardPage() {
                 type="button"
                 onClick={() => changeFilter(id)}
                 className={cn(
-                  "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[11px] font-medium transition-colors",
+                  "inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-[11.5px] font-medium transition-colors",
                   filter === id
                     ? "bg-secondary text-foreground"
-                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
                 <span
@@ -793,11 +789,6 @@ export function DashboardPage() {
           </div>
         )}
       </section>
-
-      <p className="mt-10 flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground">
-        <FileText className="size-3" />
-        Local-first workspace. No account, no upload.
-      </p>
 
       {selectedIds.length > 0 && (
         <div className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-border bg-popover p-1.5 shadow-lift">

@@ -192,7 +192,7 @@ export function DocumentSettings({ document }: { document: PaperDocument }) {
                   onValueChange={([margin]) => update({ margin })}
                   aria-label="Header and footer margin"
                 />
-                <span className="w-8 text-right font-mono text-[9.5px] text-muted-foreground">
+                <span className="w-8 text-right font-mono text-[10.5px] text-muted-foreground">
                   {Math.round(ptToMm(settings.margin))}mm
                 </span>
               </div>
@@ -260,7 +260,7 @@ export function DocumentSettings({ document }: { document: PaperDocument }) {
             </div>
           ))}
 
-          <p className="flex items-start gap-1.5 text-[9.5px] leading-relaxed text-muted-foreground/75">
+          <p className="flex items-start gap-1.5 text-[10.5px] leading-relaxed text-muted-foreground/75">
             <Info className="mt-0.5 size-3 shrink-0" />
             Tokens: <code>{"{page}"}</code> <code>{"{pages}"}</code> <code>{"{title}"}</code>{" "}
             <code>{"{date}"}</code>
@@ -342,7 +342,7 @@ export function DocumentSettings({ document }: { document: PaperDocument }) {
               placeholder="client, invoice, urgent"
               className="h-7 text-[11.5px]"
             />
-            <p className="text-[9px] text-muted-foreground">Separate tags with commas.</p>
+            <p className="text-[10px] text-muted-foreground">Separate tags with commas.</p>
           </div>
           <div className="space-y-1">
             <Label className="text-[10px] text-muted-foreground">Keywords</Label>
@@ -376,11 +376,11 @@ export function DocumentSettings({ document }: { document: PaperDocument }) {
       >
         <dl className="grid grid-cols-2 gap-2 text-[10.5px]">
           <div className="rounded-md border border-border bg-sunken/40 px-2.5 py-2">
-            <dt className="text-[9px] uppercase tracking-[0.1em] text-muted-foreground">Pages</dt>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Pages</dt>
             <dd className="mt-0.5 font-medium tabular-nums">{document.pages.length}</dd>
           </div>
           <div className="rounded-md border border-border bg-sunken/40 px-2.5 py-2">
-            <dt className="text-[9px] uppercase tracking-[0.1em] text-muted-foreground">Format</dt>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Format</dt>
             <dd className="mt-0.5 truncate font-medium">
               {document.pages[0]
                 ? getPresetLabel(document.pages[0].width, document.pages[0].height)
@@ -388,13 +388,13 @@ export function DocumentSettings({ document }: { document: PaperDocument }) {
             </dd>
           </div>
           <div className="rounded-md border border-border bg-sunken/40 px-2.5 py-2">
-            <dt className="text-[9px] uppercase tracking-[0.1em] text-muted-foreground">Created</dt>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Created</dt>
             <dd className="mt-0.5 font-medium">
               {new Date(document.createdAt).toLocaleDateString("en-GB")}
             </dd>
           </div>
           <div className="rounded-md border border-border bg-sunken/40 px-2.5 py-2">
-            <dt className="text-[9px] uppercase tracking-[0.1em] text-muted-foreground">Modified</dt>
+            <dt className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Modified</dt>
             <dd className="mt-0.5 font-medium">
               {new Date(document.updatedAt).toLocaleDateString("en-GB")}
             </dd>

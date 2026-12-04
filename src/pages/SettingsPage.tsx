@@ -50,8 +50,8 @@ const SETTINGS_SECTIONS = [
 ];
 
 const themeOptions: { value: ThemeMode; label: string; description: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light", description: "Porcelain canvas", icon: Sun },
-  { value: "dark", label: "Dark", description: "Neutral graphite", icon: Moon },
+  { value: "light", label: "Light", description: "Neutral paper", icon: Sun },
+  { value: "dark", label: "Dark", description: "Graphite", icon: Moon },
   { value: "system", label: "System", description: "Match device", icon: Monitor },
 ];
 
@@ -69,10 +69,10 @@ function SettingsSection({
   return (
     <section
       id={id}
-      className="scroll-mt-20 rounded-lg border border-border/70 bg-card/65 p-4 sm:p-5"
+      className="scroll-mt-20 rounded-lg border border-border bg-card p-4 sm:p-5"
     >
       <div className="mb-4">
-        <h2 className="text-[13px] font-semibold tracking-[-0.015em]">{title}</h2>
+        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">{title}</h2>
         {description && (
           <p className="mt-1 max-w-xl text-[11.5px] leading-relaxed text-muted-foreground">
             {description}
@@ -239,12 +239,11 @@ export function SettingsPage() {
   return (
     <div className="mx-auto w-full max-w-[1180px] px-5 pb-20 pt-7 sm:px-7 lg:px-9">
       <header>
-        <p className="eyebrow">Settings</p>
-        <h1 className="display mt-1.5 text-[26px] leading-tight tracking-[-0.03em] sm:text-[30px]">
-          Workspace settings
+        <h1 className="display text-[27px] leading-none tracking-[-0.04em] sm:text-[30px]">
+          Settings
         </h1>
-        <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
-          Appearance, editor behaviour and the local data kept in this browser.
+        <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
+          Appearance, editor behaviour, and the local data kept in this browser.
         </p>
       </header>
 
@@ -266,7 +265,7 @@ export function SettingsPage() {
           <SettingsSection
             id="appearance"
             title="Appearance"
-            description="Paperforge uses a warm, low-contrast palette designed for long editing sessions."
+            description="A neutral interface around a white page, with one accent colour for selection and focus."
           >
             <div className="grid grid-cols-3 gap-2.5">
               {themeOptions.map((option) => {
@@ -278,9 +277,9 @@ export function SettingsPage() {
                     type="button"
                     onClick={() => setTheme(option.value)}
                     className={cn(
-                      "relative flex flex-col items-start gap-3 rounded-xl border p-3.5 text-left transition-all",
+                      "relative flex flex-col items-start gap-3 rounded-lg border p-3.5 text-left transition-all",
                       active
-                        ? "border-forge-600/40 bg-forge-600/[0.055] shadow-[inset_0_0_0_1px_hsl(var(--primary)/.12)]"
+                        ? "border-[hsl(var(--info))]/40 bg-[hsl(var(--info))]/[0.055] shadow-[inset_0_0_0_1px_hsl(var(--primary)/.12)]"
                         : "border-border/70 bg-background/30 hover:border-foreground/15 hover:bg-accent/30",
                     )}
                   >
@@ -289,21 +288,21 @@ export function SettingsPage() {
                         className={cn(
                           "grid size-8 place-items-center rounded-lg",
                           active
-                            ? "bg-forge-600 text-white dark:bg-forge-300 dark:text-forge-950"
+                            ? "bg-[hsl(var(--info))] text-white dark:bg-[hsl(var(--info))] dark:text-background"
                             : "bg-muted/80 text-muted-foreground",
                         )}
                       >
                         <Icon className="size-4" />
                       </div>
                       {active && (
-                        <span className="grid size-4 place-items-center rounded-full bg-forge-600 text-white dark:bg-forge-300 dark:text-forge-950">
+                        <span className="grid size-4 place-items-center rounded-full bg-[hsl(var(--info))] text-white dark:bg-[hsl(var(--info))] dark:text-background">
                           <Check className="size-2.5" />
                         </span>
                       )}
                     </div>
                     <div>
                       <p className="text-[12px] font-medium">{option.label}</p>
-                      <p className="mt-0.5 text-[9.5px] text-muted-foreground">{option.description}</p>
+                      <p className="mt-0.5 text-[10.5px] text-muted-foreground">{option.description}</p>
                     </div>
                   </button>
                 );
@@ -424,7 +423,7 @@ export function SettingsPage() {
             title="Local data"
             description="Documents, imported PDF pages and previews stay in this browser. No account and no upload."
           >
-            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+            <div className="rounded-lg border border-border/60 bg-muted/20 p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="grid size-8 place-items-center rounded-lg bg-card text-muted-foreground shadow-sm ring-1 ring-border/60">
@@ -445,7 +444,7 @@ export function SettingsPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-[12px] font-medium">{formatBytes(assetBytes)}</p>
-                  <p className="text-[9px] uppercase tracking-wider text-muted-foreground">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
                     PDF assets
                   </p>
                 </div>
@@ -454,11 +453,11 @@ export function SettingsPage() {
                 <div className="mt-4">
                   <div className="h-1.5 overflow-hidden rounded-full bg-border/60">
                     <div
-                      className="h-full rounded-full bg-forge-600 transition-[width] duration-500 dark:bg-forge-300"
+                      className="h-full rounded-full bg-[hsl(var(--info))] transition-[width] duration-500 dark:bg-[hsl(var(--info))]"
                       style={{ width: `${Math.max(1, storagePercent)}%` }}
                     />
                   </div>
-                  <div className="mt-1.5 flex justify-between text-[9px] text-muted-foreground">
+                  <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
                     <span>{formatBytes(quota.usage)} used by this site</span>
                     <span>{formatBytes(quota.quota)} available</span>
                   </div>
@@ -466,7 +465,7 @@ export function SettingsPage() {
               )}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/15 px-4 py-3.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-4 py-3.5">
               <div>
                 <p className="text-[12px] font-medium">Trash</p>
                 <p className="mt-0.5 text-[10.5px] text-muted-foreground">
@@ -489,7 +488,7 @@ export function SettingsPage() {
               </Button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/15 bg-destructive/[0.035] px-4 py-3.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/15 bg-destructive/[0.035] px-4 py-3.5">
               <div>
                 <p className="text-[12px] font-medium">Delete all local documents</p>
                 <p className="mt-0.5 text-[10.5px] text-muted-foreground">
@@ -514,7 +513,7 @@ export function SettingsPage() {
             title="Backup & restore"
             description="Browser storage can be cleared by the browser itself. Keep a portable copy of the whole workspace, or bring one back into this browser."
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/15 px-4 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-4 py-3.5">
               <div>
                 <p className="text-[12px] font-medium">Export the library</p>
                 <p className="mt-0.5 text-[10.5px] text-muted-foreground">
@@ -541,7 +540,7 @@ export function SettingsPage() {
               </Button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/15 px-4 py-3.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-4 py-3.5">
               <div>
                 <p className="text-[12px] font-medium">Restore a backup</p>
                 <p className="mt-0.5 text-[10.5px] text-muted-foreground">
@@ -587,7 +586,7 @@ export function SettingsPage() {
               PDF reading, rendering, editing and export all happen in this tab. Your files are not
               sent to a server by Paperforge.
             </p>
-            <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-2.5 text-[9.5px] text-muted-foreground">
+            <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-2.5 text-[10.5px] text-muted-foreground">
               <Database className="size-3" />
               IndexedDB · paperforge-db
             </div>

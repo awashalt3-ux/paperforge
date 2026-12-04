@@ -11,7 +11,7 @@ import {
 test.describe("document lifecycle", () => {
   test("creates a blank PDF, edits text, and exports a real PDF", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Documents", level: 1 })).toBeVisible();
 
     await page
       .getByRole("complementary")
@@ -197,7 +197,7 @@ test.describe("document lifecycle", () => {
 
   test("creates a document from a template", async ({ page }) => {
     await page.goto("/templates");
-    await expect(page.getByRole("heading", { name: "Start with a structure" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Templates", level: 1 })).toBeVisible();
 
     await page.getByRole("button", { name: "Use template" }).first().click();
     await expect(page).toHaveURL(/\/editor\/doc_[a-z0-9-]+/i);

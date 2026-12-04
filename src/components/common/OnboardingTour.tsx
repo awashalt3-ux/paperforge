@@ -78,39 +78,28 @@ export function WelcomeCard({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-lg border border-border/70 bg-card/60 p-4",
+        "relative flex flex-col gap-2.5 rounded-lg border border-border bg-card px-3.5 py-3 sm:flex-row sm:items-center",
         className,
       )}
     >
-      <div className="flex items-start gap-3.5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-forge-600/10 text-forge-700 dark:bg-forge-300/12 dark:text-forge-300">
-          <Sparkles className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[12.5px] font-semibold tracking-[-0.01em]">First time here?</p>
-          <p className="mt-1 max-w-lg text-[11px] leading-relaxed text-muted-foreground">
-            Take a 30-second tour of the studio, or jump straight in. The help guide is always a
-            click away if you want the details later.
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button size="xs" onClick={startTour} className="gap-1.5">
-              Take the tour
-              <ArrowRight className="size-3" />
-            </Button>
-            <Button variant="ghost" size="xs" onClick={complete}>
-              Maybe later
-            </Button>
-          </div>
-        </div>
+      <span className="hidden size-8 shrink-0 place-items-center rounded-md bg-[hsl(var(--info))]/10 text-[hsl(var(--info))] sm:grid">
+        <Sparkles className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[12px] font-medium">First time here? Take the 30-second tour.</p>
+        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+          Or jump straight in — the help guide is always a click away.
+        </p>
       </div>
-      <button
-        type="button"
-        onClick={complete}
-        className="absolute right-2.5 top-2.5 rounded p-1 text-muted-foreground/50 transition-colors hover:bg-background/70 hover:text-foreground"
-        aria-label="Dismiss the welcome card"
-      >
-        <X className="size-3.5" />
-      </button>
+      <div className="flex items-center gap-1.5 self-start sm:self-auto">
+        <Button variant="ghost" size="xs" onClick={complete}>
+          Dismiss
+        </Button>
+        <Button size="xs" onClick={startTour} className="gap-1.5">
+          Take the tour
+          <ArrowRight className="size-3" />
+        </Button>
+      </div>
     </div>
   );
 }
@@ -147,11 +136,11 @@ export function OnboardingTour() {
     >
       <DialogContent hideClose className="max-w-[480px] gap-0 overflow-hidden p-0">
         <DialogHeader className="relative flex-row items-start gap-3 space-y-0 border-b border-border/60 bg-forge-900 px-6 py-5 text-forge-50">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/12 ring-1 ring-white/15">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/12 ring-1 ring-white/15">
             <Icon className="size-4" />
           </span>
           <div className="min-w-0 text-left">
-            <DialogDescription className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-forge-200/80">
+            <DialogDescription className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--info))]/80">
               Getting started · {step + 1} of {STEPS.length}
             </DialogDescription>
             <DialogTitle className="display mt-1 text-[22px] leading-tight text-white">
@@ -161,7 +150,7 @@ export function OnboardingTour() {
           <button
             type="button"
             onClick={() => finish("none")}
-            className="ml-auto shrink-0 rounded-md p-1 text-forge-200/70 transition-colors hover:bg-white/10 hover:text-white"
+            className="ml-auto shrink-0 rounded-md p-1 text-[hsl(var(--info))]/70 transition-colors hover:bg-white/10 hover:text-white"
             aria-label="Skip the tour"
           >
             <X className="size-4" />
@@ -177,9 +166,9 @@ export function OnboardingTour() {
                 className={cn(
                   "h-1.5 rounded-full transition-all",
                   index === step
-                    ? "w-6 bg-forge-600 dark:bg-forge-300"
+                    ? "w-6 bg-[hsl(var(--info))] dark:bg-[hsl(var(--info))]"
                     : index < step
-                      ? "w-1.5 bg-forge-600/40 dark:bg-forge-300/40"
+                      ? "w-1.5 bg-[hsl(var(--info))]/40 dark:bg-[hsl(var(--info))]/40"
                       : "w-1.5 bg-border",
                 )}
               />

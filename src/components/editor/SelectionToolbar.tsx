@@ -192,7 +192,7 @@ export function SelectionToolbar({ hidden = false }: { hidden?: boolean }) {
           >
             <Minus />
           </ToolButton>
-          <span className="min-w-[26px] text-center font-mono text-[9.5px] text-muted-foreground">
+          <span className="min-w-[26px] text-center font-mono text-[10.5px] text-muted-foreground">
             {Math.round(text.fontSize)}
           </span>
           <ToolButton

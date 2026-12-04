@@ -98,7 +98,7 @@ export function ImportPdfDialog() {
     <Dialog open={open} onOpenChange={(next) => !importing && setOpen(next)}>
       <DialogContent className="max-w-[560px]">
         <DialogHeader>
-          <div className="mb-2 grid size-10 place-items-center rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300">
+          <div className="mb-2 grid size-10 place-items-center rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300">
             <UploadCloud className="size-5" />
           </div>
           <DialogTitle>Import an existing PDF</DialogTitle>
@@ -133,9 +133,9 @@ export function ImportPdfDialog() {
               setDragOver(false);
               void chooseFile(event.dataTransfer.files?.[0] ?? null);
             }}
-            className={`flex min-h-[210px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 text-center transition-colors ${
+            className={`flex min-h-[210px] w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 text-center transition-colors ${
               dragOver
-                ? "border-forge-600/60 bg-forge-600/[0.06]"
+                ? "border-[hsl(var(--info))]/60 bg-[hsl(var(--info))]/[0.06]"
                 : "border-border bg-muted/25 hover:border-foreground/20 hover:bg-muted/40"
             }`}
           >
@@ -154,9 +154,9 @@ export function ImportPdfDialog() {
           </button>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/25 p-3.5">
+            <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/25 p-3.5">
               <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-card shadow-sm ring-1 ring-border/60">
-                <FileText className="size-4 text-forge-700 dark:text-forge-300" />
+                <FileText className="size-4 text-[hsl(var(--info))] dark:text-[hsl(var(--info))]" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12.5px] font-medium">{file.name}</p>

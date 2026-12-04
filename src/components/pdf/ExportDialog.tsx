@@ -222,7 +222,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
       <DialogContent className="max-h-[88vh] max-w-[620px] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileOutput className="size-4 text-forge-600 dark:text-forge-300" />
+            <FileOutput className="size-4 text-[hsl(var(--info))]" />
             Export PDF
           </DialogTitle>
           <DialogDescription>
@@ -232,7 +232,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
         </DialogHeader>
 
         <div className="space-y-4">
-          <section className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
+          <section className="rounded-lg border border-border/70 bg-muted/20 p-3.5">
             <Label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               Pages
             </Label>
@@ -268,7 +268,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
             )}
           </section>
 
-          <section className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
+          <section className="rounded-lg border border-border/70 bg-muted/20 p-3.5">
             <Label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               Page size
             </Label>
@@ -342,7 +342,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
             )}
           </section>
 
-          <section className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
+          <section className="rounded-lg border border-border/70 bg-muted/20 p-3.5">
             <Label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               PDF metadata
             </Label>
@@ -406,7 +406,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
               </div>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-forge-600 transition-[width] duration-300 dark:bg-forge-300"
+                  className="h-full rounded-full bg-[hsl(var(--info))] transition-[width] duration-300 dark:bg-[hsl(var(--info))]"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -429,7 +429,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
         </div>
 
         <DialogFooter className="items-center sm:justify-between">
-          <span className="hidden items-center gap-1.5 text-[9.5px] text-muted-foreground/65 sm:flex">
+          <span className="hidden items-center gap-1.5 text-[10.5px] text-muted-foreground/65 sm:flex">
             <ShieldCheck className="size-3" />
             Generated on this device
           </span>

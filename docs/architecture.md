@@ -190,9 +190,15 @@ sanitized against path traversal and invalid filename characters.
 
 ## Styling and fonts
 
-Tailwind consumes the Atelier design tokens in `src/styles/globals.css`: graphite and porcelain
-surfaces, a warm paper canvas, forge-teal accent, three shadow levels, and semantic light/dark
-values. Interface fonts (Inter for text, JetBrains Mono for figures) are self-hosted from
+Tailwind consumes the design tokens in `src/styles/globals.css`. The palette is deliberately
+neutral: paper surfaces in light mode and graphite in dark mode, with hairline borders, an 8 px
+radius, and one cobalt accent (`--info`) reserved for selection, focus rings, active navigation, and
+links. Primary buttons use `--primary`, which is near-black in light mode and white in dark mode, so
+each screen has a single strong call to action. The forge green survives only in the brand mark and
+the tour panel. Status colours have their own tokens (`--success`, `--warning`, `--destructive`).
+Figures use `font-mono tabular-nums` through the `.figure` utility so counts never jitter.
+
+Interface fonts (Inter for text, JetBrains Mono for figures) are self-hosted from
 `public/webfonts/` and declared in `src/styles/fonts.css`, so the app makes no runtime font requests
 and works offline. The export engine uses the separate Inter TTFs in `public/fonts/`.
 

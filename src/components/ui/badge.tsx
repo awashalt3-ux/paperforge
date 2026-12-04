@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors",
+  "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium leading-4 transition-colors",
   {
     variants: {
       variant: {
@@ -11,10 +11,10 @@ const badgeVariants = cva(
         secondary: "border-transparent bg-secondary text-secondary-foreground",
         destructive: "border-transparent bg-destructive/10 text-destructive",
         outline: "border-border text-foreground",
-        soft: "border-forge-600/15 bg-forge-600/10 text-forge-700 dark:bg-forge-300/10 dark:text-forge-200",
-        amber: "border-amber-500/15 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-        sky: "border-sky-500/15 bg-sky-500/10 text-sky-700 dark:text-sky-300",
-        violet: "border-violet-500/15 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+        soft: "border-[hsl(var(--info))]/20 bg-[hsl(var(--info))]/10 text-[hsl(var(--info))]",
+        amber: "border-warning/25 bg-warning/10 text-warning",
+        sky: "border-[hsl(var(--info))]/25 bg-[hsl(var(--info))]/10 text-[hsl(var(--info))]",
+        violet: "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-300",
         slate: "border-border bg-muted text-muted-foreground",
       },
     },

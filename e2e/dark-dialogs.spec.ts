@@ -27,7 +27,7 @@ async function closeDialog(page: Page, dialog: Locator) {
 test.describe("dark mode dialogs", () => {
   test("renders the main dialogs with dark surfaces", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("button", { name: /Dark.*Neutral graphite/ }).click();
+    await page.getByRole("button", { name: /Dark.*Graphite/ }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
 
     await page.goto("/");

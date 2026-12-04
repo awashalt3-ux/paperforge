@@ -54,11 +54,11 @@ export function TipCard({ tip, onDismiss, className }: TipCardProps) {
   return (
     <div
       className={cn(
-        "flex items-start gap-2.5 rounded-xl border border-forge-600/12 bg-forge-600/[0.045] px-3 py-2.5 dark:border-forge-300/12 dark:bg-forge-300/[0.05]",
+        "flex items-start gap-2.5 rounded-lg border border-[hsl(var(--info))]/12 bg-[hsl(var(--info))]/[0.045] px-3 py-2.5 dark:border-[hsl(var(--info))]/12 dark:bg-[hsl(var(--info))]/[0.05]",
         className,
       )}
     >
-      <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-forge-700 dark:text-forge-300" />
+      <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-[hsl(var(--info))] dark:text-[hsl(var(--info))]" />
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold text-foreground/85">{tip.title}</p>
         <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">{tip.body}</p>

@@ -1162,11 +1162,11 @@ function PageStage({
       data-page-index={index}
       data-page-id={page.id}
     >
-      <div className="flex items-center gap-2 text-[9.5px] font-medium uppercase tracking-[0.13em] text-muted-foreground/60">
-        <span className={cn(active && "text-forge-700 dark:text-forge-300")}>
+      <div className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.13em] text-muted-foreground/60">
+        <span className={cn(active && "text-[hsl(var(--info))] dark:text-[hsl(var(--info))]")}>
           Page {String(index + 1).padStart(2, "0")}
         </span>
-        {active && <span className="size-1 rounded-full bg-forge-600 dark:bg-forge-300" />}
+        {active && <span className="size-1 rounded-full bg-[hsl(var(--info))] dark:bg-[hsl(var(--info))]" />}
       </div>
 
       <div className="flex items-start gap-1.5">
@@ -1177,7 +1177,7 @@ function PageStage({
             className={cn(
               "relative overflow-hidden rounded-[2px] ring-1 transition-shadow",
               active
-                ? "paper-shadow ring-forge-600/25 dark:ring-forge-300/20"
+                ? "paper-shadow ring-[hsl(var(--info))]/25 dark:ring-[hsl(var(--info))]/20"
                 : "paper-shadow ring-black/5",
             )}
             data-page-canvas={page.id}
@@ -1307,7 +1307,7 @@ function PageStage({
           </div>
         )}
         {page.source && (source.error || sourceFailed) && (
-          <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[9px] text-amber-800 shadow-sm ring-1 ring-amber-200">
+          <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[10px] text-amber-800 shadow-sm ring-1 ring-amber-200">
             <AlertTriangle className="size-3" />
             Source preview unavailable
           </div>
@@ -1337,7 +1337,7 @@ function PageStage({
                 stopEditing(true);
               }
             }}
-            className="absolute z-30 resize-none overflow-hidden rounded-[2px] border border-forge-600/60 bg-transparent shadow-[0_0_0_3px_rgba(43,101,89,0.10)] outline-none"
+            className="absolute z-30 resize-none overflow-hidden rounded-[2px] border border-[hsl(var(--info))]/60 bg-transparent shadow-[0_0_0_3px_rgba(43,101,89,0.10)] outline-none"
             style={{
               left: editingElement.x * zoom,
               top: editingElement.y * zoom,
@@ -1368,7 +1368,7 @@ function PageStage({
           </div>
         </div>
       </div>
-      <div className="text-[9px] text-muted-foreground/45">
+      <div className="text-[10px] text-muted-foreground/45">
         {round(page.width)} × {round(page.height)} pt
       </div>
     </div>
@@ -1388,8 +1388,8 @@ function PagePlaceholder({
 }) {
   return (
     <div className="flex flex-col items-center gap-2" aria-hidden="true">
-      <div className="flex h-[14px] items-center gap-2 text-[9.5px] font-medium uppercase tracking-[0.13em] text-muted-foreground/60">
-        <span className={cn(active && "text-forge-700 dark:text-forge-300")}>
+      <div className="flex h-[14px] items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.13em] text-muted-foreground/60">
+        <span className={cn(active && "text-[hsl(var(--info))] dark:text-[hsl(var(--info))]")}>
           Page {String(index + 1).padStart(2, "0")}
         </span>
       </div>
@@ -1397,7 +1397,7 @@ function PagePlaceholder({
         className={cn(
           "relative overflow-hidden rounded-[2px] ring-1",
           active
-            ? "paper-shadow ring-forge-600/25 dark:ring-forge-300/20"
+            ? "paper-shadow ring-[hsl(var(--info))]/25 dark:ring-[hsl(var(--info))]/20"
             : "paper-shadow ring-black/5",
         )}
         style={{
@@ -1408,12 +1408,12 @@ function PagePlaceholder({
       >
         <div className="absolute inset-0 shimmer opacity-70" />
         <div className="absolute inset-0 grid place-items-center">
-          <span className="rounded-full bg-card/80 px-2.5 py-1 text-[9.5px] text-muted-foreground/70 shadow-sm">
+          <span className="rounded-full bg-card/80 px-2.5 py-1 text-[10.5px] text-muted-foreground/70 shadow-sm">
             Loading page…
           </span>
         </div>
       </div>
-      <div className="flex h-[12px] items-center text-[9px] text-muted-foreground/45">
+      <div className="flex h-[12px] items-center text-[10px] text-muted-foreground/45">
         {round(page.width)} × {round(page.height)} pt
       </div>
     </div>

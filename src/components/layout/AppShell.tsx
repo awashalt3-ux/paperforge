@@ -260,27 +260,37 @@ export function AppShell() {
 
   const sidebarBody = (compact: boolean) => (
     <>
-      <div className="flex flex-col gap-1.5 px-3 pb-2 pt-3">
-        <Button
-          onClick={() => openCreateDialog(true)}
-          className={cn("h-8 gap-2", compact ? "w-9 self-center p-0" : "w-full justify-start")}
-        >
-          <Plus className="size-4" />
-          {!compact && "New document"}
-        </Button>
-        {!compact && (
+      <div className={cn("px-2.5 pb-1 pt-3", compact && "px-2")}>
+        <div className={cn("flex items-center gap-1", compact && "flex-col")}>
           <Button
             variant="outline"
-            onClick={() => openImportDialog(true)}
-            className="h-8 w-full justify-start gap-2 border-border/80 bg-card/60 font-normal"
+            onClick={() => openCreateDialog(true)}
+            className={cn(
+              "h-8 gap-2 bg-card",
+              compact ? "w-9 p-0" : "flex-1 justify-start px-2.5",
+            )}
           >
-            <Upload className="size-3.5" />
-            Import PDF
+            <Plus className="size-3.5" />
+            {!compact && <span>New document</span>}
           </Button>
-        )}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size={compact ? "icon" : "icon-sm"}
+                className="size-8 shrink-0 bg-card"
+                onClick={() => openImportDialog(true)}
+                aria-label="Import PDF"
+              >
+                <Upload className="size-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">Import a PDF</TooltipContent>
+          </Tooltip>
+        </div>
       </div>
 
-      <nav className={cn("flex flex-col gap-0.5 px-2.5 pt-1", compact && "items-center px-2")}>
+      <nav className={cn("flex flex-col gap-px px-2.5 pt-2", compact && "items-center px-2")}>
         {nav.map((item) => {
           const Icon = item.icon;
           const isActive = item.end
@@ -293,17 +303,20 @@ export function AppShell() {
               end={item.end}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "group flex h-8 items-center gap-2.5 rounded-md text-[12px] font-medium transition-colors",
+                "group relative flex h-8 items-center gap-2.5 rounded-md text-[12px] font-medium transition-colors",
                 compact ? "w-9 justify-center" : "w-full px-2.5",
                 isActive
                   ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
-              <Icon className="size-4 shrink-0" strokeWidth={1.8} />
+              {isActive && !compact && (
+                <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-info" />
+              )}
+              <Icon className="size-4 shrink-0" strokeWidth={1.75} />
               {!compact && <span>{item.label}</span>}
               {!compact && item.to === "/tools" && (
-                <span className="ml-auto font-mono text-[9px] text-muted-foreground/70">11</span>
+                <span className="figure ml-auto text-[10px] text-muted-foreground/70">11</span>
               )}
             </NavLink>
           );
@@ -320,17 +333,17 @@ export function AppShell() {
 
       {!compact && (
         <div className="mt-5 min-h-0 flex-1 overflow-y-auto px-2.5">
-          <div className="mb-1 flex h-6 items-center justify-between px-1.5">
+          <div className="mb-1 flex h-6 items-center justify-between px-1">
             <Link
               to="/?filter=favorites"
-              className="text-[9.5px] font-semibold uppercase tracking-[0.13em] text-muted-foreground/65 hover:text-foreground"
+              className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
             >
               Favorites
             </Link>
-            <Star className="size-3 text-muted-foreground/45" />
+            <Star className="size-3 text-muted-foreground/40" />
           </div>
           {favorites.length === 0 ? (
-            <p className="px-1.5 pb-1 text-[10px] leading-relaxed text-muted-foreground/60">
+            <p className="px-1 pb-1 text-[10.5px] leading-relaxed text-muted-foreground/70">
               Star a document to keep it here.
             </p>
           ) : (
@@ -338,16 +351,16 @@ export function AppShell() {
               <Link
                 key={document.id}
                 to={`/editor/${document.id}`}
-                className="flex h-7 items-center gap-2 rounded-md px-1.5 text-[11.5px] text-foreground/75 hover:bg-accent/50 hover:text-foreground"
+                className="flex h-7 items-center gap-2 rounded-md px-1.5 text-[11.5px] text-foreground/80 hover:bg-accent hover:text-foreground"
               >
-                <FileText className="size-3 shrink-0 text-muted-foreground/55" />
+                <FileText className="size-3 shrink-0 text-muted-foreground/60" />
                 <span className="truncate">{document.title}</span>
               </Link>
             ))
           )}
 
-          <div className="mb-1 mt-5 flex h-6 items-center justify-between px-1.5">
-            <span className="text-[9.5px] font-semibold uppercase tracking-[0.13em] text-muted-foreground/65">
+          <div className="mb-1 mt-5 flex h-6 items-center justify-between px-1">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               Collections
             </span>
             <button
@@ -360,7 +373,7 @@ export function AppShell() {
             </button>
           </div>
           {collections.length === 0 ? (
-            <p className="px-1.5 pb-1 text-[10px] leading-relaxed text-muted-foreground/60">
+            <p className="px-1 pb-1 text-[10.5px] leading-relaxed text-muted-foreground/70">
               Group related documents.
             </p>
           ) : (
@@ -371,11 +384,11 @@ export function AppShell() {
               return (
                 <div
                   key={collection.id}
-                  className="group flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-accent/50"
+                  className="group flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-accent"
                 >
                   <Link
                     to={`/?collection=${collection.id}`}
-                    className="flex min-w-0 flex-1 items-center gap-2 text-[11.5px] text-foreground/75 hover:text-foreground"
+                    className="flex min-w-0 flex-1 items-center gap-2 text-[11.5px] text-foreground/80 hover:text-foreground"
                   >
                     <Folder
                       className="size-3 shrink-0"
@@ -384,7 +397,7 @@ export function AppShell() {
                     />
                     <span className="truncate">{collection.name}</span>
                   </Link>
-                  <span className="font-mono text-[9px] text-muted-foreground/50">{count}</span>
+                  <span className="figure text-[10px] text-muted-foreground/60">{count}</span>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button
@@ -427,23 +440,24 @@ export function AppShell() {
 
       {compact && <div className="flex-1" />}
 
-      <div className={cn("border-t border-border/60 p-2.5", compact && "flex flex-col items-center gap-1")}>
+      <div className={cn("border-t border-border/70 p-2.5", compact && "flex flex-col items-center gap-1")}>
         {!compact && (
-          <div className="mb-2 rounded-md border border-border/70 bg-card/50 px-2.5 py-2">
-            <div className="flex items-center justify-between text-[9.5px] text-muted-foreground">
+          <div className="mb-2 px-0.5">
+            <div className="flex items-center justify-between text-[10.5px] text-muted-foreground">
               <span>Local storage</span>
-              <span className="font-mono">{usedBytes !== null ? formatBytes(usedBytes) : "—"}</span>
+              <span className="figure">{usedBytes !== null ? formatBytes(usedBytes) : "—"}</span>
             </div>
             <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-primary/70"
+                className="h-full rounded-full bg-info/80"
                 style={{
                   width: `${usedBytes ? Math.min(100, Math.max(2, (usedBytes / (120 * 1024 * 1024)) * 100)) : 2}%`,
                 }}
               />
             </div>
-            <p className="mt-1.5 text-[9px] text-muted-foreground/65">
-              {documents.length} documents · {pages} pages
+            <p className="mt-1.5 text-[10.5px] text-muted-foreground/75">
+              {documents.length} {documents.length === 1 ? "document" : "documents"} · {pages}{" "}
+              {pages === 1 ? "page" : "pages"}
             </p>
           </div>
         )}
@@ -481,10 +495,10 @@ export function AppShell() {
           </div>
         </div>
         {!compact && (
-          <div className="mt-1 flex items-center justify-between px-1 text-[9px] text-muted-foreground/50">
-            <span>v{__APP_VERSION__}</span>
-            <span className="flex items-center gap-1">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
+          <div className="mt-1 flex items-center justify-between px-0.5 text-[10px] text-muted-foreground/60">
+            <span className="figure">v{__APP_VERSION__}</span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-[hsl(var(--success))]" />
               On device
             </span>
           </div>
@@ -495,10 +509,10 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="fixed inset-x-0 top-0 z-50 flex h-14 items-center border-b border-border/70 bg-background/90 backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-50 flex h-14 items-center border-b border-border bg-background/85 backdrop-blur-xl">
         <div
           className={cn(
-            "hidden shrink-0 items-center border-r border-border/60 px-4 md:flex",
+            "hidden shrink-0 items-center border-r border-border px-4 md:flex",
             collapsed ? "w-16 justify-center" : "w-[248px]",
           )}
         >
@@ -516,7 +530,7 @@ export function AppShell() {
           >
             <Menu className="size-4" />
           </Button>
-          <div className="hidden min-w-0 items-center gap-1.5 text-[11.5px] sm:flex">
+          <div className="hidden min-w-0 flex-1 items-center gap-1.5 text-[11.5px] sm:flex">
             <span className="text-muted-foreground">Workspace</span>
             <ChevronRight className="size-3 text-muted-foreground/40" />
             <span className="truncate font-medium text-foreground">{breadcrumb}</span>
@@ -524,16 +538,16 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
-            className="ml-auto flex h-8 w-full max-w-[340px] items-center gap-2 rounded-md border border-border bg-card/60 px-2.5 text-[11.5px] text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
+            className="flex h-8 w-full max-w-[320px] items-center gap-2 rounded-md border border-input bg-card px-2.5 text-left text-[11.5px] text-muted-foreground shadow-[0_1px_1px_rgba(9,9,12,0.03)] transition-colors hover:border-ring/40 hover:text-foreground"
             aria-label="Search documents and commands"
           >
             <Search className="size-3.5 shrink-0" />
-            <span className="flex-1 text-left">Search or run a command</span>
-            <kbd className="hidden rounded border border-border bg-muted/60 px-1 py-0.5 font-mono text-[8.5px] sm:inline">
+            <span className="flex-1 truncate">Search or run a command</span>
+            <kbd className="figure hidden shrink-0 rounded border border-border bg-muted/60 px-1 py-px text-[10px] sm:inline">
               ⌘K
             </kbd>
           </button>
-          <div className="ml-auto flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="ghost"
               size="icon-sm"
@@ -546,7 +560,7 @@ export function AppShell() {
             <Button
               variant="ghost"
               size="sm"
-              className="hidden gap-1.5 sm:inline-flex"
+              className="hidden gap-1.5 text-muted-foreground hover:text-foreground sm:inline-flex"
               onClick={() => openImportDialog(true)}
             >
               <Upload className="size-3.5" />
@@ -556,6 +570,7 @@ export function AppShell() {
               <Plus className="size-3.5" />
               New
             </Button>
+            <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
             <Button
               variant="ghost"
               size="icon-sm"
@@ -572,7 +587,7 @@ export function AppShell() {
 
       <aside
         className={cn(
-          "fixed bottom-0 left-0 top-14 z-40 hidden flex-col border-r border-border/70 bg-sidebar/80 transition-[width] duration-200 md:flex",
+          "fixed bottom-0 left-0 top-14 z-40 hidden flex-col border-r border-border bg-sidebar transition-[width] duration-200 md:flex",
           collapsed ? "w-16" : "w-[248px]",
         )}
       >
@@ -605,7 +620,7 @@ export function AppShell() {
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border/70 bg-background/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
         {nav.map((item) => {
           const Icon = item.icon;
           return (
@@ -615,7 +630,7 @@ export function AppShell() {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  "flex flex-1 flex-col items-center gap-0.5 py-2 text-[9px] font-medium",
+                  "flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium",
                   isActive ? "text-primary" : "text-muted-foreground",
                 )
               }

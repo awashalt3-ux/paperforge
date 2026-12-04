@@ -126,7 +126,7 @@ export function ExportImagesDialog({
       <DialogContent className="max-w-[520px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ImageDown className="size-4 text-forge-600 dark:text-forge-300" />
+            <ImageDown className="size-4 text-[hsl(var(--info))]" />
             Export images
           </DialogTitle>
           <DialogDescription>
@@ -135,7 +135,7 @@ export function ExportImagesDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          <section className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
+          <section className="rounded-lg border border-border/70 bg-muted/20 p-3.5">
             <Label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               Format
             </Label>
@@ -167,7 +167,7 @@ export function ExportImagesDialog({
             )}
           </section>
 
-          <section className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
+          <section className="rounded-lg border border-border/70 bg-muted/20 p-3.5">
             <Label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               Resolution
             </Label>
@@ -179,12 +179,12 @@ export function ExportImagesDialog({
                   onClick={() => setScale(option.value)}
                   className={
                     scale === option.value
-                      ? "rounded-lg border border-primary/40 bg-forge-600/[0.06] px-2.5 py-2 text-left"
+                      ? "rounded-lg border border-primary/40 bg-[hsl(var(--info))]/[0.06] px-2.5 py-2 text-left"
                       : "rounded-lg border border-border bg-card px-2.5 py-2 text-left transition-colors hover:bg-accent/40"
                   }
                 >
                   <span className="block text-[11.5px] font-medium">{option.label}</span>
-                  <span className="mt-0.5 block text-[9.5px] text-muted-foreground">
+                  <span className="mt-0.5 block text-[10.5px] text-muted-foreground">
                     {option.hint}
                   </span>
                 </button>
@@ -204,7 +204,7 @@ export function ExportImagesDialog({
               </div>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-border/60">
                 <div
-                  className="h-full rounded-full bg-forge-600 transition-[width] duration-300 dark:bg-forge-300"
+                  className="h-full rounded-full bg-[hsl(var(--info))] transition-[width] duration-300 dark:bg-[hsl(var(--info))]"
                   style={{ width: `${Math.max(2, progressPercent)}%` }}
                 />
               </div>
